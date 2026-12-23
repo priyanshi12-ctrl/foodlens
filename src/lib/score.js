@@ -1,0 +1,164 @@
+import { additiveCode, getAdditive } from '../data/additives.js'
+
+function num(v) {
+  if (v === undefined || v === null || v === '') return null
+  const n = typeof v === 'number' ? v : parseFloat(String(v).replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+}
+
+const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x))
+
+function gradeOf(score) {
+  if (score >= 80) return 'A'
+  if (score >= 65) return 'B'
+  if (score >= 50) return 'C'
+  if (score >= 35) return 'D'
+  return 'F'
+}
+
+function levelOf(grade) {
+  if (grade === 'A' || grade === 'B') return 'good'
+  if (grade === 'C') return 'ok'
+  if (grade === 'D') return 'meh'
+  return 'bad'
+}
+
+/**
+ * Core scoring engine.
+ * Points start at 100; sugar, saturated fat, salt, total fat, additives and
+ * ultra-processing pull points down; a little fibre pushes back up.
+ */
+export function analyze(product) {
+  const n = (product && product.nutriments) || {}
+  const nutrients = {
+    kcal: num(n['energy-kcal_100g']),
+    sugars: num(n.sugars_100g),
+    fat: num(n.fat_100g),
+    satFat: num(n['saturated-fat_100g']),
+    salt: num(n.salt_100g),
+    fiber: num(n.fiber_100g),
+    protein: num(n.proteins_100g),
+  }
+
+  const additives = ((product && product.additives_tags) || []).map((tag) => {
+    const code = additiveCode(tag)
+    return { code, ...getAdditive(code) }
+  })
+
+  const categories = (product && product.categories_tags) || []
+  const isDrink = categories.some((c) =>
+    /beverage|drink|juice|soda|cola|water|tea|coffee|milk-drink/.test(c),
+  )
+
+  const hasCore =
+    nutrients.sugars !== null || nutrients.salt !== null || nutrients.satFat !== null
+
+  let score = 100
+  const flags = []
+
+  // Sugars
+  if (nutrients.sugars !== null) {
+    const s = nutrients.sugars
+    if (s > 25) { score -= 30; flags.push('highSugar') }
+    else if (s > 15) { score -= 20; flags.push('highSugar') }
+    else if (s > 5) { score -= 10; if (isDrink) flags.push('liquidSugar') }
+    if (isDrink && s > 5 && !flags.includes('liquidSugar')) flags.push('liquidSugar')
+  }
+
+  // Saturated fat
+  if (nutrients.satFat !== null) {
+    const sf = nutrients.satFat
+    if (sf > 5) { score -= 20; flags.push('highSatFat') }
+    else if (sf > 1.5) { score -= 10; flags.push('highSatFat') }
+  }
+
+  // Salt
+  if (nutrients.salt !== null) {
+    const sa = nutrients.salt
+    if (sa > 1.5) { score -= 20; flags.push('highSalt') }
+    else if (sa > 0.3) { score -= 10 }
+  }
+
+  // Total fat
+  if (nutrients.fat !== null) {
+    const f = nutrients.fat
+    if (f > 17.5) { score -= 10; flags.push('highFat') }
+    else if (f > 3) score -= 5
+  }
+
+  // Fibre bonus
+  if (nutrients.fiber !== null && nutrients.fiber >= 3) score += 5
+
+  // Additives
+  let cautionCount = 0
+  let highCount = 0
+  for (const a of additives) {
+    if (a.risk === 'caution') cautionCount += 1
+    if (a.risk === 'high') highCount += 1
+  }
+  const additivePenalty = Math.min(24, cautionCount * 4 + highCount * 8)
+  score -= additivePenalty
+  if (cautionCount + highCount >= 3) flags.push('manyAdditives')
+
+  // Ultra-processing (NOVA 4) when available
+  const nova = num(product && product.nova_group)
+  if (nova === 4) {
+    score -= 5
+    flags.push('ultra')
+  }
+
+  if (!hasCore) {
+    return {
+      insufficient: true,
+      score: null,
+      grade: null,
+      level: 'insufficient',
+      nutrients,
+      additives,
+      flags: [],
+      isDrink,
+      nova,
+    }
+  }
+
+  score = clamp(Math.round(score), 0, 100)
+  const grade = gradeOf(score)
+  return {
+    insufficient: false,
+    score,
+    grade,
+    level: levelOf(grade),
+    nutrients,
+    additives,
+    flags: [...new Set(flags)],
+    isDrink,
+    nova,
+  }
+}
+
+/** Grade letter → tailwind-ish color tokens (hex for inline use). */
+export const GRADE_COLORS = {
+  A: '#16a34a',
+  B: '#65a30d',
+  C: '#eab308',
+  D: '#f97316',
+  F: '#ef4444',
+}
+
+export const GRADE_BG = {
+  A: 'bg-green-600',
+  B: 'bg-lime-600',
+  C: 'bg-yellow-500',
+  D: 'bg-orange-500',
+  F: 'bg-red-500',
+}
+
+export function levelColor(level) {
+  return {
+    good: '#16a34a',
+    ok: '#eab308',
+    meh: '#f97316',
+    bad: '#ef4444',
+    insufficient: '#a8a29e',
+  }[level] || '#a8a29e'
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316a34a'/%3E%3Ccircle cx='27' cy='27' r='14' fill='none' stroke='white' stroke-width='6'/%3E%3Cline x1='38' y1='38' x2='52' y2='52' stroke='white' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="FoodLens — search or scan any Indian packaged food and get an honest health verdict, decoded additives, and healthier swaps in seconds."
+    />
+    <meta property="og:title" content="FoodLens — What's really in your food?" />
+    <meta
+      property="og:description"
+      content="Honest verdicts, decoded additives and healthier swaps for Indian packaged foods."
+    />
+    <meta property="og:type" content="website" />
+    <title>FoodLens — What's really in your food?</title>
+    <script>
+      // Apply saved theme before first paint to avoid a flash of the wrong mode.
+      try {
+        var s = localStorage.getItem('fl_theme');
+        if (s === 'dark' || (!s && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
