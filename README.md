@@ -37,11 +37,11 @@ FoodLens is a web app that answers one question in under five seconds: **should 
 
 ## 🌐 Live demo
 
-**Link:** _[add your deployed URL here]_
+**Link:** https://foodlens-tawny.vercel.app/
 
 ##  Repository
 
-**Repo:** _[add your GitHub URL here]_
+**Repo:** https://github.com/priyanshi12-ctrl/foodlens
 
 ##  Screenshots
 
