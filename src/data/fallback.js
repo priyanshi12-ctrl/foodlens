@@ -12,6 +12,7 @@ const seed = (code, name, brand, nutriments, additives_tags, categories_tags, se
   nutriments,
   additives_tags,
   categories_tags,
+  countries_tags: ['en:india'],
   serving_size: serving || '',
   _seed: true,
 })

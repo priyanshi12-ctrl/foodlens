@@ -12,6 +12,7 @@ const FIELDS = [
   'nutriscore_grade',
   'nova_group',
   'categories_tags',
+  'countries_tags',
   'additives_tags',
   'nutriments',
   'serving_size',
@@ -36,14 +37,30 @@ async function getJSON(url, signal, retries = 1) {
   throw lastErr
 }
 
-/** Full-text search against Open Food Facts. */
+/** Is this product tagged as Indian in the open database? */
+export function isIndian(product) {
+  return (product?.countries_tags || []).some((c) =>
+    String(c).toLowerCase().includes('india'),
+  )
+}
+
+/**
+ * Indian products first, original relevance preserved within each group.
+ * (Array.prototype.sort is stable, but filter/concat is even clearer.)
+ */
+export function rankIndianFirst(list) {
+  return list.filter(isIndian).concat(list.filter((p) => !isIndian(p)))
+}
+
+/** Full-text search against Open Food Facts, Indian products ranked first. */
 export async function searchProducts(term, signal) {
   const url =
     `${BASE}/cgi/search.pl?search_terms=${encodeURIComponent(term)}` +
-    `&search_simple=1&action=process&json=1&page_size=12&fields=${FIELDS}`
+    `&search_simple=1&action=process&json=1&page_size=16&fields=${FIELDS}`
   const data = await getJSON(url, signal)
   if (!Array.isArray(data.products)) return []
-  return data.products.filter((p) => p && p.code && p.product_name)
+  const prods = data.products.filter((p) => p && p.code && p.product_name)
+  return rankIndianFirst(prods)
 }
 
 /** Fetch a single product by barcode. Returns null when not found. */

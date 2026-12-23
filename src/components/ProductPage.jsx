@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { analyze, levelColor } from '../lib/score.js'
-import { fetchByBarcode, imageUrl, productUrl } from '../lib/off.js'
+import { fetchByBarcode, imageUrl, productUrl, isIndian } from '../lib/off.js'
 import { getSeed } from '../data/fallback.js'
 import { getSwaps } from '../data/swaps.js'
 import { RISK_ORDER } from '../data/additives.js'
 import { useLang } from '../lib/i18n.js'
 import { GradeBadge, Pill, Section, Spinner } from './ui.jsx'
+import Compare from './Compare.jsx'
 
 const RISK_TONE = { ok: 'green', caution: 'amber', high: 'red', unknown: 'slate' }
 const RISK_BORDER = {
@@ -42,6 +43,12 @@ function nutTone(key, v) {
   if (v > b[1]) return 'text-red-600 dark:text-red-400'
   if (v > b[0]) return 'text-amber-600 dark:text-amber-400'
   return 'text-green-700 dark:text-green-400'
+}
+
+function nutriTone(g) {
+  if (g === 'A' || g === 'B') return 'green'
+  if (g === 'C') return 'amber'
+  return 'red'
 }
 
 const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10))
@@ -138,6 +145,9 @@ export default function ProductPage({ code, initialProduct, onBack }) {
   const additives = [...a.additives].sort(
     (x, y) => (RISK_ORDER[x.risk] ?? 9) - (RISK_ORDER[y.risk] ?? 9),
   )
+  const nutriGrade = /^[A-F]$/.test(String(product.nutriscore_grade || '').toUpperCase())
+    ? String(product.nutriscore_grade).toUpperCase()
+    : null
 
   const cells = []
   if (a.nutrients.kcal != null)
@@ -179,6 +189,12 @@ export default function ProductPage({ code, initialProduct, onBack }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             {product._seed && <Pill tone="amber">📊 {t('curatedEstimate')}</Pill>}
+            {isIndian(product) && <Pill tone="white">🇮🇳 {t('india')}</Pill>}
+            {nutriGrade && (
+              <Pill tone={nutriTone(nutriGrade)}>
+                {t('nutri')}: {nutriGrade}
+              </Pill>
+            )}
             {product.serving_size && <Pill tone="slate">{product.serving_size}</Pill>}
           </div>
           <h1 className="mt-1 text-xl font-black leading-tight text-stone-900 dark:text-stone-100 sm:text-2xl">
@@ -236,6 +252,38 @@ export default function ProductPage({ code, initialProduct, onBack }) {
                 ))}
               </div>
             )}
+
+            {/* Score breakdown — full transparency */}
+            {a.breakdown.length > 0 && (
+              <details className="mt-3 rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 dark:border-stone-700 dark:bg-stone-800/60">
+                <summary className="cursor-pointer list-none select-none text-xs font-bold text-stone-600 [&::-webkit-details-marker]:hidden dark:text-stone-300">
+                  ▸ {t('bd_title')}
+                </summary>
+                <ul className="mt-2 space-y-1">
+                  {a.breakdown.map((b, i) => (
+                    <li key={i} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-stone-600 dark:text-stone-400">
+                        {t(b.labelKey)}
+                        {b.note ? ` (${b.note})` : ''}
+                      </span>
+                      <span
+                        className="font-black"
+                        style={{ color: b.amount > 0 ? '#16a34a' : '#dc2626' }}
+                      >
+                        {b.amount > 0 ? '+' : ''}
+                        {b.amount}
+                      </span>
+                    </li>
+                  ))}
+                  <li className="mt-1 flex items-center justify-between border-t border-stone-200 pt-1 text-xs dark:border-stone-700">
+                    <span className="font-black text-stone-800 dark:text-stone-200">{t('scoreLabel')}</span>
+                    <span className="font-black" style={{ color }}>
+                      {a.score}/100
+                    </span>
+                  </li>
+                </ul>
+              </details>
+            )}
           </div>
         )}
       </div>
@@ -251,6 +299,9 @@ export default function ProductPage({ code, initialProduct, onBack }) {
           <p className="mt-3 text-xs text-stone-400 dark:text-stone-500">{t('servingNote')}</p>
         </Section>
       )}
+
+      {/* Compare */}
+      <Compare current={product} />
 
       {/* Additives */}
       <Section className="mt-4" title={t('additivesTitle')} subtitle={t('additivesSub')}>

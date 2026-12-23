@@ -27,6 +27,7 @@ function levelOf(grade) {
  * Core scoring engine.
  * Points start at 100; sugar, saturated fat, salt, total fat, additives and
  * ultra-processing pull points down; a little fibre pushes back up.
+ * Every adjustment is recorded in `breakdown` for the "Why this score?" panel.
  */
 export function analyze(product) {
   const n = (product && product.nutriments) || {}
@@ -55,39 +56,76 @@ export function analyze(product) {
 
   let score = 100
   const flags = []
+  const breakdown = []
 
   // Sugars
   if (nutrients.sugars !== null) {
     const s = nutrients.sugars
-    if (s > 25) { score -= 30; flags.push('highSugar') }
-    else if (s > 15) { score -= 20; flags.push('highSugar') }
-    else if (s > 5) { score -= 10; if (isDrink) flags.push('liquidSugar') }
-    if (isDrink && s > 5 && !flags.includes('liquidSugar')) flags.push('liquidSugar')
+    if (s > 25) {
+      score -= 30
+      breakdown.push({ labelKey: 'sugars', amount: -30, note: `${s} g` })
+      flags.push('highSugar')
+    } else if (s > 15) {
+      score -= 20
+      breakdown.push({ labelKey: 'sugars', amount: -20, note: `${s} g` })
+      flags.push('highSugar')
+    } else if (s > 5) {
+      score -= 10
+      breakdown.push({ labelKey: 'sugars', amount: -10, note: `${s} g` })
+    }
+    // Liquid sugar in drinks is extra punishing
+    if (isDrink && s > 5) {
+      score -= 10
+      breakdown.push({ labelKey: 'flag_liquidSugar', amount: -10, note: `${s} g/100 ml` })
+      flags.push('liquidSugar')
+    }
   }
 
   // Saturated fat
   if (nutrients.satFat !== null) {
     const sf = nutrients.satFat
-    if (sf > 5) { score -= 20; flags.push('highSatFat') }
-    else if (sf > 1.5) { score -= 10; flags.push('highSatFat') }
+    if (sf > 5) {
+      score -= 20
+      breakdown.push({ labelKey: 'satFat', amount: -20, note: `${sf} g` })
+      flags.push('highSatFat')
+    } else if (sf > 1.5) {
+      score -= 10
+      breakdown.push({ labelKey: 'satFat', amount: -10, note: `${sf} g` })
+      flags.push('highSatFat')
+    }
   }
 
   // Salt
   if (nutrients.salt !== null) {
     const sa = nutrients.salt
-    if (sa > 1.5) { score -= 20; flags.push('highSalt') }
-    else if (sa > 0.3) { score -= 10 }
+    if (sa > 1.5) {
+      score -= 20
+      breakdown.push({ labelKey: 'salt', amount: -20, note: `${sa} g` })
+      flags.push('highSalt')
+    } else if (sa > 0.3) {
+      score -= 10
+      breakdown.push({ labelKey: 'salt', amount: -10, note: `${sa} g` })
+    }
   }
 
   // Total fat
   if (nutrients.fat !== null) {
     const f = nutrients.fat
-    if (f > 17.5) { score -= 10; flags.push('highFat') }
-    else if (f > 3) score -= 5
+    if (f > 17.5) {
+      score -= 10
+      breakdown.push({ labelKey: 'fat', amount: -10, note: `${f} g` })
+      flags.push('highFat')
+    } else if (f > 3) {
+      score -= 5
+      breakdown.push({ labelKey: 'fat', amount: -5, note: `${f} g` })
+    }
   }
 
   // Fibre bonus
-  if (nutrients.fiber !== null && nutrients.fiber >= 3) score += 5
+  if (nutrients.fiber !== null && nutrients.fiber >= 3) {
+    score += 5
+    breakdown.push({ labelKey: 'fiber', amount: 5, note: `${nutrients.fiber} g` })
+  }
 
   // Additives
   let cautionCount = 0
@@ -97,13 +135,21 @@ export function analyze(product) {
     if (a.risk === 'high') highCount += 1
   }
   const additivePenalty = Math.min(24, cautionCount * 4 + highCount * 8)
-  score -= additivePenalty
+  if (additivePenalty > 0) {
+    score -= additivePenalty
+    breakdown.push({
+      labelKey: 'bd_additives',
+      amount: -additivePenalty,
+      note: `${cautionCount} caution · ${highCount} limit`,
+    })
+  }
   if (cautionCount + highCount >= 3) flags.push('manyAdditives')
 
   // Ultra-processing (NOVA 4) when available
   const nova = num(product && product.nova_group)
   if (nova === 4) {
     score -= 5
+    breakdown.push({ labelKey: 'flag_ultra', amount: -5 })
     flags.push('ultra')
   }
 
@@ -116,27 +162,31 @@ export function analyze(product) {
       nutrients,
       additives,
       flags: [],
+      breakdown: [],
       isDrink,
       nova,
     }
   }
 
+  const raw = score
   score = clamp(Math.round(score), 0, 100)
   const grade = gradeOf(score)
   return {
     insufficient: false,
     score,
+    raw,
     grade,
     level: levelOf(grade),
     nutrients,
     additives,
     flags: [...new Set(flags)],
+    breakdown,
     isDrink,
     nova,
   }
 }
 
-/** Grade letter → tailwind-ish color tokens (hex for inline use). */
+/** Grade letter → hex color tokens (for inline use). */
 export const GRADE_COLORS = {
   A: '#16a34a',
   B: '#65a30d',

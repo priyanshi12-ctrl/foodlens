@@ -1,7 +1,8 @@
 """FoodLens end-to-end smoke test (Playwright, headless Chromium).
 
-Covers: load, search, product page, deep link, dark mode, Hindi toggle,
-screenshot capture, and console/page error collection.
+Covers: home load, live search, Indian-first ranking, product verdict,
+Nutri-Score & India pills, score breakdown, product comparison, dark mode,
+Hindi toggle, barcode deep links, and JS-error collection.
 """
 
 import os
@@ -32,30 +33,49 @@ with sync_playwright() as p:
         if m.type != "error":
             return
         if "Failed to load resource" in m.text:
-            # External API hiccups (e.g. Open Food Facts503) are handled by
-            # the app's fallback — surface them as warnings, not failures.
+            # External API hiccups are handled by the app's fallback — warn only.
             resource_warnings.append(m.text)
         else:
             errors.append(f"console.error: {m.text}")
 
     page.on("console", on_console)
 
-    # 1. Home loads
+    #1 Home loads
     page.goto(BASE + "/", wait_until="load")
     page.wait_for_timeout(800)
     check("title contains FoodLens", "FoodLens" in page.title())
     hero = page.locator("h1").first.inner_text()
-    check(f"hero heading renders ({hero[:30]}…)", "food" in hero.lower())
+    check("hero heading renders", "food" in hero.lower())
 
-    # 2. Search returns results
+    #2 Search returns results
     page.fill('input[type="text"]', "Parle-G")
-    page.wait_for_timeout(2500)  # debounce300ms + API fetch
+    page.wait_for_timeout(4500)  # debounce + API fetch (with retry) — OFF can throttle
     cards = page.locator("button.group")
     n = cards.count()
     check(f"search results appear ({n} cards)", n > 0)
 
-    # 3. Open first product → verdict + additives
-    if n > 0:
+    #3 Indian-first ranking (Maggi historically returned French products first)
+    page.fill('input[type="text"]', "Maggi")
+    page.wait_for_timeout(4500)
+    order = page.evaluate(
+        """() => {
+        const cards = [...document.querySelectorAll('button.group[data-india]')]
+        const idx = cards.map(c => c.dataset.india)
+        return { count: idx.length,
+                 firstNon: idx.findIndex(v => v === '0'),
+                 lastIndia: idx.lastIndexOf('1') }
+    }"""
+    )
+    ok_order = order["count"] > 0 and (
+        order["firstNon"] == -1 or order["lastIndia"] < order["firstNon"]
+    )
+    check(f"Indian products ranked first ({order['count']} cards)", ok_order)
+
+    #4 Open first product
+    page.fill('input[type="text"]', "Parle-G")
+    page.wait_for_timeout(4500)
+    cards = page.locator("button.group")
+    if cards.count() > 0:
         cards.first.click()
         page.wait_for_timeout(2000)
         body = page.locator("body").inner_text()
@@ -65,9 +85,54 @@ with sync_playwright() as p:
         check("swaps section renders", "Healthier swaps" in body)
         check("no unknown additive codes", "Not in our guide yet" not in body)
         check("logo renders as FoodLens", "FoodLens" in page.locator("header").inner_text())
+        if "curated estimate" in body.lower():
+            print("NOTE - Nutri-Score pill skipped (seed fallback: live API throttled)")
+        else:
+            check("Nutri-Score cross-check pill", "Nutri-Score" in body)
+
+        # India badge
+        try:
+            page.get_by_text("India", exact=False).first.wait_for(timeout=3000)
+            india_ok = True
+        except Exception:
+            india_ok = False
+        check("India pill", india_ok)
+
+        #5 Score breakdown ("Why this score?")
+        try:
+            page.locator("summary").first.click()
+            page.wait_for_timeout(300)
+            body2 = page.locator("body").inner_text()
+            check(
+                "breakdown lists penalties",
+                any(x in body2 for x in ("-30", "-20", "-10")),
+            )
+        except Exception as e:
+            check(f"breakdown expands ({type(e).__name__})", False)
+
         page.screenshot(path=f"{SHOTS}/screenshot-product.png", full_page=True)
 
-    # 4. Home screenshot + dark mode
+        #6 Compare flow: Parle-G vs Maggi
+        try:
+            cmp_input = page.locator('input[aria-label*="compare"]')
+            cmp_input.wait_for(timeout=4000)
+            cmp_input.fill("Maggi")
+            page.wait_for_timeout(4500)
+            section = page.locator("section").filter(has_text="Compare").first
+            section.locator('button:has-text("Maggi")').first.click(timeout=5000)
+            page.wait_for_timeout(600)
+            body3 = page.locator("body").inner_text().lower()
+            check(
+                "compare table renders",
+                "risk additives" in body3 and "change" in body3,
+            )
+            page.screenshot(path=f"{SHOTS}/screenshot-compare.png", full_page=True)
+        except Exception as e:
+            check(f"compare flow ({type(e).__name__}: {e})", False)
+    else:
+        check("product card available to open", False)
+
+    #7 Home screenshot + dark mode
     page.goto(BASE + "/", wait_until="load")
     page.wait_for_timeout(800)
     page.screenshot(path=f"{SHOTS}/screenshot-home.png", full_page=True)
@@ -78,13 +143,13 @@ with sync_playwright() as p:
     check("dark mode toggles on", is_dark)
     page.screenshot(path=f"{SHOTS}/screenshot-dark.png", full_page=True)
 
-    # 5. Hindi toggle
+    #8 Hindi toggle
     page.click('button[aria-label="Toggle language"]')
     page.wait_for_timeout(400)
     body = page.locator("body").inner_text()
     check("Hindi UI renders", "आज़माएँ" in body or "वास्तव में" in body)
 
-    # 6. Barcode deep link (manual path used by scanner)
+    #9 Barcode deep link (manual path used by the scanner)
     page.goto(BASE + "/#/product/8901719134845", wait_until="load")
     page.wait_for_timeout(2500)
     body = page.locator("body").inner_text()
