@@ -8,7 +8,7 @@ Search any Indian packaged food or scan its barcode — and get an honest health
 
 ---
 
-## 🚨 The problem
+##  The problem
 
 Packaged food labels are written for regulators, not people.
 
@@ -19,37 +19,37 @@ Packaged food labels are written for regulators, not people.
 
 **Result:** people over-buy sugary, salty, ultra-processed food simply because the label doesn't speak their language — literally.
 
-## ✅ The solution
+##  The solution
 
 FoodLens is a web app that answers one question in under five seconds: **should this go in my cart?**
 
 | Feature | What it does |
 |---|---|
-| 🔍 **Search** | Live search across millions of open food products (Open Food Facts), tuned for Indian products |
-| 📷 **Barcode scan** | Point your phone camera at the pack (BarcodeDetector API) — manual entry fallback everywhere else |
-| 🎯 **FoodLens score** | Transparent 0–100 score → letter grade (A–F) with a plain-language verdict and flagged issues |
-| 🧪 **Additives, decoded** | 84 INS/E-number entries with what each one does, risk tier (Common / Caution / Limit), in English **and** Hindi — including "not vegetarian" warnings (E120) |
-| 🔄 **Healthier swaps** | Same craving, better option: biscuits → roasted chana & makhana, cola → chaas, instant noodles → poha |
+|  **Search** | Live search across millions of open food products (Open Food Facts), tuned for Indian products |
+|  **Barcode scan** | Point your phone camera at the pack (BarcodeDetector API) — manual entry fallback everywhere else |
+|  **FoodLens score** | Transparent 0–100 score → letter grade (A–F) with a plain-language verdict and flagged issues |
+|  **Additives, decoded** | 84 INS/E-number entries with what each one does, risk tier (Common / Caution / Limit), in English **and** Hindi — including "not vegetarian" warnings (E120) |
+|  **Healthier swaps** | Same craving, better option: biscuits → roasted chana & makhana, cola → chaas, instant noodles → poha |
 | 🇮🇳 **Bilingual** | Full English ↔ हिंदी UI, product verdicts and additive explanations |
-| 🌙 **Dark mode** | Follows system preference, toggleable, remembered |
-| 🛡️ **Offline fallback** | If the live API is unreachable, a curated dataset of 18 popular Indian products keeps the demo working (labelled as curated estimates) |
+|  **Dark mode** | Follows system preference, toggleable, remembered |
+|  **Offline fallback** | If the live API is unreachable, a curated dataset of 18 popular Indian products keeps the demo working (labelled as curated estimates) |
 | 🔗 **Shareable** | Deep links like `#/product/8901719134845` open straight to a product |
 
 ## 🌐 Live demo
 
 **Link:** _[add your deployed URL here]_
 
-## 📦 Repository
+##  Repository
 
 **Repo:** _[add your GitHub URL here]_
 
-## 📸 Screenshots
+##  Screenshots
 
 | Home | Product verdict | Dark mode |
 |:---:|:---:|:---:|
 | ![FoodLens home](docs/screenshot-home.png) | ![Parle-G verdict](docs/screenshot-product.png) | ![Dark mode](docs/screenshot-dark.png) |
 
-## 🛠️ How to run
+##  How to run
 
 ```bash
 git clone <your-repo-url>
@@ -75,7 +75,7 @@ python3 smoke_test.py    # end-to-end smoke test (Playwright + headless Chromium
 
 The suite covers: page load, live search, product verdict/additives/swaps rendering, barcode deep link, dark mode, Hindi toggle, and JS-error collection. External API hiccups are reported as warnings (the app falls back to its curated dataset automatically).
 
-## 🧱 Tech stack
+##  Tech stack
 
 - **React 19** + **Vite 6** — fast dev, static build
 - **Tailwind CSS v4** — design system incl. custom `dark` variant
@@ -83,7 +83,7 @@ The suite covers: page load, live search, product verdict/additives/swaps render
 - **BarcodeDetector API** — native camera scanning, progressive enhancement
 - Deployed as a fully static site (any static host works)
 
-## 🧮 How the score works
+##  How the score works
 
 Trust requires transparency. The FoodLens score starts at **100** and is adjusted per 100 g:
 
@@ -100,7 +100,7 @@ Trust requires transparency. The FoodLens score starts at **100** and is adjuste
 
 Score → grade: **A ≥80 · B ≥65 · C ≥50 · D ≥35 · F <35**. When the database lacks core nutrition data, the app honestly says *"Not enough data"* instead of guessing.
 
-## 🗂️ Project structure
+##  Project structure
 
 ```
 foodlens/
@@ -124,22 +124,22 @@ foodlens/
 └── package.json
 ```
 
-## 📊 Data & sources
+##  Data & sources
 
 - **Nutrition & product data:** [Open Food Facts](https://world.openfoodfacts.org) (ODbL license) — a collaborative open database.
 - **Additive knowledge:** curated INS-code table in `src/data/additives.js` (contributions welcome).
 - **Fallback dataset:** approximate per-100 g values for popular Indian products, clearly labelled *"curated estimate"* in the UI.
 - **Swap suggestions:** curated nutritionist-style guidance, not medical advice.
 
-## ⚠️ Disclaimer
+##  Disclaimer
 
 FoodLens is for **education only** and is not medical advice. Always check the physical pack for allergens, and consult a professional for dietary medical conditions.
 
-## 🙏 Acknowledgments
+##  Acknowledgments
 
 - [Open Food Facts](https://world.openfoodfacts.org) and its thousands of volunteers — without them this project wouldn't exist.
 - Built as an original project for the JioCoder hackathon.
 
-## 📄 License
+##  License
 
 MIT
