@@ -1,9 +1,5 @@
 # Submission draft — FoodLens
 
-Fill the two `[ ]` links after deployment. Everything else is ready to paste into the dashboard.
-
----
-
 **Project name:** FoodLens
 
 **One-line pitch:** Point your camera at any Indian packaged food or type in the barcode number and know whether it deserves a spot in your home.
