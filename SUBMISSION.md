@@ -12,9 +12,9 @@ Fill the two `[ ]` links after deployment. Everything else is ready to paste int
 
 **Solution:** FoodLens is a bilingual (English/हिंदी) web app: search or barcode-scan any Indian packaged food and get an honest A–F health verdict with a transparent 0–100 score, 84 additives decoded in plain language (including "not vegetarian" flags), and healthier swap suggestions for the same craving. Works offline via a curated fallback dataset, no login, dark mode, shareable product links.
 
-**Live link:** [ ]
+**Live link:** [https://foodlens-tawny.vercel.app/ ]
 
-**Repo link:** [ ]
+**Repo link:** [https://github.com/priyanshi12-ctrl/foodlens ]
 
 ---
 
