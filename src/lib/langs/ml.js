@@ -103,4 +103,12 @@ export default {
   vsStop: 'വോയ്സ് സെർച്ച് നിർത്തുക',
   vsListening: 'കേൾക്കുന്നു… “Parle-G” എന്ന് പറയുക',
   speakBtn: 'വിധി കേൾക്കുക',
+  partialData: "ആശിക ഡാറ്റ",
+  noIngredientData: "ഈ ഉത്പന്നത്തിന്റെ ചേരുവ ഡാറ്റ ഇതുവരെ ഇല്ല.",
+  pressEnter: "തിരയാൻ Enter അമർത്തുക (Open Food Facts ടൈപ്പ് ചെയ്യുമ്പോൾ തിരയലിന് അനുവദിക്കുന്നില്ല)",
+  lvlHigh: "കൂടുതൽ",
+  lvlMedium: "ഇടത്തരം",
+  lvlLow: "കുറവ്",
+  recentEmpty: "ഏതെങ്കിലും ഉത്പന്നം സ്കാൻ ചെയ്യുക അല്ലെങ്കിൽ തിരയുക — അത് ഇവിടെ ദൃശ്യമാകും.",
+  recentTitle: "സമീപകാല സ്കാനുകൾ",
 }

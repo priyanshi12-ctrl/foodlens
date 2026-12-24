@@ -11,7 +11,7 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get("FOODLENS_URL", "http://localhost:5173")
-SHOTS = "/home/user/foodlens/docs"
+SHOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs")
 os.makedirs(SHOTS, exist_ok=True)
 
 results = []
@@ -49,7 +49,8 @@ with sync_playwright() as p:
 
     #2 Search returns results
     page.fill('input[type="text"]', "Parle-G")
-    page.wait_for_timeout(4500)  # debounce + API fetch (with retry) — OFF can throttle
+    page.keyboard.press("Enter")  # search runs on explicit submit (OFF policy)
+    page.wait_for_timeout(4500)  # fetch with retry — OFF can throttle
     cards = page.locator("button.group")
     n = cards.count()
     check(f"search results appear ({n} cards)", n > 0)
@@ -58,6 +59,7 @@ with sync_playwright() as p:
 
     #3 Indian-first ranking (Maggi historically returned French products first)
     page.fill('input[type="text"]', "Maggi")
+    page.keyboard.press("Enter")
     page.wait_for_timeout(4500)
     order = page.evaluate(
         """() => {
@@ -75,6 +77,7 @@ with sync_playwright() as p:
 
     #4 Open first product
     page.fill('input[type="text"]', "Parle-G")
+    page.keyboard.press("Enter")
     page.wait_for_timeout(4500)
     cards = page.locator("button.group")
     if cards.count() > 0:
@@ -120,9 +123,13 @@ with sync_playwright() as p:
 
         #6 Compare flow: Parle-G vs Maggi
         try:
+            section = page.locator("section").filter(has_text="Compare").first
+            section.locator("summary").click()  # Compare collapses by default (user review)
+            page.wait_for_timeout(300)
             cmp_input = page.locator('input[aria-label*="compare"]')
             cmp_input.wait_for(timeout=4000)
             cmp_input.fill("Maggi")
+            page.keyboard.press("Enter")
             page.wait_for_timeout(4500)
             section = page.locator("section").filter(has_text="Compare").first
             section.locator('button:has-text("Maggi")').first.click(timeout=5000)

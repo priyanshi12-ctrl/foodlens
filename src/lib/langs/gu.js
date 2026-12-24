@@ -103,4 +103,12 @@ export default {
   vsStop: 'વોઇસ સર્ચ બંધ કરો',
   vsListening: 'સાંભળી રહ્યા છીએ… “Parle-G” બોલો',
   speakBtn: 'નિર્ણય સાંભળો',
+  partialData: "આંશિક ડેટા",
+  noIngredientData: "આ ઉત્પાદનના ઘટકોનો ડેટા હજુ નથી.",
+  pressEnter: "શોધવા માટે Enter દબાવો (Open Food Facts ટાઇપ કરતી વખતે શોધને મંજૂરી આપતું નથી)",
+  lvlHigh: "વધુ",
+  lvlMedium: "મધ્યમ",
+  lvlLow: "ઓછું",
+  recentTitle: "તાજેતરના સ્કેન",
+  recentEmpty: "કોઈપણ ઉત્પાદન સ્કેન કરો અથવા શોધો — તે અહીં દેખાશે.",
 }

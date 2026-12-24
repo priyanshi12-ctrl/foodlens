@@ -56,7 +56,7 @@ export function speak(text, lang = 'en-IN') {
 // Localised through the shared t() so every UI language can be spoken.
 export function verdictLine(product, a, grade, t) {
   const name = product.product_name || 'FoodLens'
-  if (!a.hasData) {
+  if (a.insufficient) {
     return `${name}: ${t('insufficientTitle')}. ${t('insufficientSub')}`
   }
   const reasons = (a.flags || [])

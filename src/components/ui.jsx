@@ -149,11 +149,38 @@ export function Pill({ tone = 'slate', children, className = '' }) {
   )
 }
 
-export function Section({ title, subtitle, children, className = '' }) {
+export function Section({ title, subtitle, children, className = '', collapsed = false }) {
+  const shell = `rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900 ${className}`
+  if (collapsed) {
+    // Collapsed by default (user review): header is a disclosure, content on tap.
+    return (
+      <section className={shell}>
+        <details className="group">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+            <span className="min-w-0">
+              <span className="block text-lg font-bold text-stone-900 dark:text-stone-100">
+                {title}
+              </span>
+              {subtitle && (
+                <span className="mt-0.5 block text-sm text-stone-500 dark:text-stone-400">
+                  {subtitle}
+                </span>
+              )}
+            </span>
+            <span
+              aria-hidden="true"
+              className="shrink-0 text-sm text-stone-400 transition group-open:rotate-90 dark:text-stone-500"
+            >
+              ▸
+            </span>
+          </summary>
+          <div className="mt-4">{children}</div>
+        </details>
+      </section>
+    )
+  }
   return (
-    <section
-      className={`rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900 ${className}`}
-    >
+    <section className={shell}>
       <div className="mb-4">
         <h2 className="text-lg font-bold text-stone-900 dark:text-stone-100">{title}</h2>
         {subtitle && (

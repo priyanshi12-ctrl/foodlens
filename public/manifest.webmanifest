@@ -1,0 +1,20 @@
+{
+  "name": "FoodLens — Scan & understand food labels",
+  "short_name": "FoodLens",
+  "description": "Scan any packaged food and know instantly how healthy it really is — scores, additives and healthier swaps, in12 Indian languages.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fafaf9",
+  "theme_color": "#16a34a",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

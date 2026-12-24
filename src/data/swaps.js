@@ -1,6 +1,8 @@
 /**
  * Healthier swap suggestions, matched by product name / category tags.
  * Each swap: emoji, name (en/hi), one-line why (en/hi).
+ * Patterns use word boundaries so e.g. "Seven Up" never matches the
+ * snack rule's "sev" and "boats" never matches "oats"; plurals allowed.
  */
 
 const S = (emoji, name_en, name_hi, why_en, why_hi) => ({
@@ -13,7 +15,7 @@ const S = (emoji, name_en, name_hi, why_en, why_hi) => ({
 
 const RULES = [
   {
-    re: /biscuit|cookie|parle|good day|bourbon|marie|hide.?&?seek|glucose|rusk|khari/i,
+    re: /\b(?:biscuits?|cookies?|parle|good day|bourbon|marie|hide.?&?seek|glucose|rusk|khari)\b/i,
     swaps: [
       S('🫘', 'Roasted chana + peanuts', 'भुना चना + मूँगफली', 'Fibre and protein, zero added sugar.', 'फाइबर और प्रोटीन, शून्य ऐडेड शुगर।'),
       S('🫘', 'Makhana (fox nuts)', 'मखाना', 'Crunchy, roasted — same habit, no palm oil.', 'कुरकुरा, भुना — वही आदत, ताड़ का तेल नहीं।'),
@@ -21,7 +23,7 @@ const RULES = [
     ],
   },
   {
-    re: /chip|kurkure|lay|crisp|namkeen|bhujia|bingo|mixture|sev|puff|fryums/i,
+    re: /\b(?:chips?|kurkure|lays?|crisps?|namkeen|bhujia|bingo|mixture|sev|puffs?|fryums)\b/i,
     swaps: [
       S('🍿', 'Air-popped popcorn', 'एयर-पॉप्ड पॉपकॉर्न', 'Whole-grain crunch for a fraction of the fat.', 'कम वसा में अनाज वाली कुरकुराहट।'),
       S('🫘', 'Roasted makhana', 'भुना मखाना', 'Same munching, none of the frying oil.', 'वही चटपटाहट, तलने का तेल नहीं।'),
@@ -29,7 +31,7 @@ const RULES = [
     ],
   },
   {
-    re: /noodle|maggi|yippee|ramen|pasta|wai wai/i,
+    re: /\b(?:noodles?|maggi|yippee|ramen|pasta|wai wai)\b/i,
     swaps: [
       S('🍛', 'Poha', 'पोहा', 'Ready in 5 minutes, no frying oil.', '5 मिनट में तैयार, तलने का तेल नहीं।'),
       S('🥘', 'Oats upma', 'ओट्स उपमा', 'Whole grain that keeps you full longer.', 'अनाज पूरा, पेट ज़्यादा देर भरा रहता है।'),
@@ -37,7 +39,7 @@ const RULES = [
     ],
   },
   {
-    re: /chocolate|cadbury|dairy milk|perk|eclairs|5 ?star|kit ?kat|munch|melody|candy|toffee|gummy|halwa|sweet meat/i,
+    re: /\b(?:chocolates?|cadbury|dairy milk|perk|eclairs|5 ?star|kit ?kat|munch|melody|candies|candy|toffee|gummy|halwa|sweet meat)\b/i,
     swaps: [
       S('🍫', 'Dark chocolate ≥70%', 'डार्क चॉकलेट ≥70%', 'Less sugar, real antioxidants.', 'कम चीनी, असली एंटीऑक्सीडेंट।'),
       S('🌴', 'Dates + walnuts', 'खजूर + अखरोट', 'Candy-like sweetness with real fibre.', 'मिठाई जैसी मिठास, असली फाइबर के साथ।'),
@@ -45,7 +47,7 @@ const RULES = [
     ],
   },
   {
-    re: /cola|soft drink|soda|pepsi|thums|sprite|fanta|coke|carbonated|energy drink|mountain dew/i,
+    re: /\b(?:colas?|soft drinks?|soda|pepsi|thums|sprite|fanta|coke|carbonated|energy drinks?|mountain dew)\b/i,
     swaps: [
       S('🥛', 'Buttermilk (chaas)', 'छाछ', 'Hydrating, gut-friendly, barely any sugar.', 'हाइड्रेट करे, पेट के लिए ठीक, चीनी लगभग शून्य।'),
       S('🍋', 'Nimbu soda (no sugar)', 'नींबू सोडा (बिना चीनी)', 'Same fizz, zero cola.', 'वही फिज़, बिना कोला।'),
@@ -53,7 +55,7 @@ const RULES = [
     ],
   },
   {
-    re: /juice|maaza|frooti|nectar|fruit drink|real |tropicana|bikaneri|mango drink/i,
+    re: /\b(?:juices?|maaza|frooti|nectars?|fruit drinks?|real|tropicana|bikaneri|mango drink)\b/i,
     swaps: [
       S('🍎', 'Whole fruit', 'पूरा फल', 'Fibre slows down the sugar rush.', 'फाइबर शुगर की रफ़्तार धीमी करता है।'),
       S('💧', 'Infused water', 'इन्फ़्यूज़्ड पानी', 'Flavour without the concentrate.', 'कंसेंट्रेट के बिना स्वाद।'),
@@ -61,7 +63,7 @@ const RULES = [
     ],
   },
   {
-    re: /cornflake|cereal|chocos|muesli|oats? (?:meal|instant)|breakfast cereal/i,
+    re: /\b(?:cornflakes?|cereals?|chocos|muesli|oats? (?:meal|instant)|breakfast cereal)\b/i,
     swaps: [
       S('🥣', 'Plain oats', 'सादा ओट्स', 'Unprocessed whole grain — add your own fruit.', 'बिना प्रोसेस अनाज — फल खुद डालें।'),
       S('🍛', 'Poha / upma', 'पोहा / उपमा', 'Home-style, light, ready fast.', 'घर जैसा, हल्का, जल्दी तैयार।'),
@@ -69,7 +71,7 @@ const RULES = [
     ],
   },
   {
-    re: /jam|marmalade|ketchup|chocolate spread|peanut butter \+ sugar|sauce/i,
+    re: /\b(?:jams?|marmalade|ketchups?|chocolate spread|peanut butter \+ sugar|sauces?)\b/i,
     swaps: [
       S('🍓', 'Fresh fruit chutney', 'ताज़े फल की चटनी', 'Same spreadable joy, no added sugar.', 'वही फैलाने वाली खुशी, ऐडेड शुगर नहीं।'),
       S('🥜', 'Plain peanut butter', 'सादा पीनट बटर', 'Check: ingredients should say only peanuts.', 'जाँचें: सामग्री में सिर्फ़ मूँगफली हो।'),
@@ -78,17 +80,28 @@ const RULES = [
   },
 ]
 
+import { SWAP_I18N } from './swapsLang.js'
+
+/** Localise swap strings for a UI language (en/hi live in this file). */
+function localize(list, lang) {
+  if (!lang || lang === 'en' || lang === 'hi') return list
+  return list.map((s) => {
+    const row = SWAP_I18N[`${s.name_en}||${s.why_en}`]?.[lang]
+    return row ? { ...s, name_en: row[0], why_en: row[1] } : s
+  })
+}
+
 const DEFAULT_SWAPS = [
   S('🍎', 'Whole fruit', 'पूरा फल', 'Nature’s packaged food — and it ships with fibre.', 'कुदरत का पैकेज्ड खाना — फाइबर के साथ।'),
   S('🫘', 'Roasted makhana or chana', 'भुना मखाना या चना', 'Crunchy, protein-rich, no palm oil.', 'कुरकुरा, प्रोटीन वाला, ताड़ का तेल नहीं।'),
   S('🥜', 'A small handful of nuts', 'थोड़े से नट्स', 'Fat that actually works for you.', 'ऐसी वसा जो शरीर के काम आए।'),
 ]
 
-/** Return up to 3 swap suggestions for a product. */
-export function getSwaps(product) {
+/** Return up to 3 swap suggestions for a product, localised to `lang`. */
+export function getSwaps(product, lang = 'en') {
   const hay = `${product?.product_name || ''} ${(product?.categories_tags || []).join(' ')}`
   for (const rule of RULES) {
-    if (rule.re.test(hay)) return rule.swaps
+    if (rule.re.test(hay)) return localize(rule.swaps, lang)
   }
-  return DEFAULT_SWAPS
+  return localize(DEFAULT_SWAPS, lang)
 }

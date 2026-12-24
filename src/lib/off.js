@@ -52,15 +52,33 @@ export function rankIndianFirst(list) {
   return list.filter(isIndian).concat(list.filter((p) => !isIndian(p)))
 }
 
-/** Full-text search against Open Food Facts, Indian products ranked first. */
+/**
+ * Full-text search against Open Food Facts, Indian products ranked first.
+ * Open Food Facts discourages search-as-you-type and rate-limits it, so
+ * results are cached per term (5 min TTL, capped) — callers should search
+ * on explicit submit (Enter), not on every keystroke.
+ */
+const searchCache = new Map() // term -> { at, prods }
+const CACHE_TTL = 5 * 60 * 1000
+const CACHE_MAX = 50
+
 export async function searchProducts(term, signal) {
+  const key = String(term || '').trim().toLowerCase()
+  const hit = searchCache.get(key)
+  if (hit && Date.now() - hit.at < CACHE_TTL) return hit.prods
   const url =
     `${BASE}/cgi/search.pl?search_terms=${encodeURIComponent(term)}` +
     `&search_simple=1&action=process&json=1&page_size=16&fields=${FIELDS}`
   const data = await getJSON(url, signal)
   if (!Array.isArray(data.products)) return []
   const prods = data.products.filter((p) => p && p.code && p.product_name)
-  return rankIndianFirst(prods)
+  const ranked = rankIndianFirst(prods)
+  if (searchCache.size >= CACHE_MAX) {
+    const oldest = searchCache.keys().next().value
+    searchCache.delete(oldest)
+  }
+  searchCache.set(key, { at: Date.now(), prods: ranked })
+  return ranked
 }
 
 /** Fetch a single product by barcode. Returns null when not found. */

@@ -103,4 +103,12 @@ export default {
   vsStop: 'व्हॉइस सर्च बंद करा',
   vsListening: 'ऐकत आहोत… फक्त “Parle-G” बोला',
   speakBtn: 'निकाळ ऐका',
+  partialData: "आंशिक डेटा",
+  noIngredientData: "या उत्पादाचा साहित्य डेटा अद्याप नाही.",
+  pressEnter: "शोधण्यासाठी Enter दाबा (Open Food Facts टाइप करताना शोधास अनुमती देत नाही)",
+  lvlHigh: "जास्त",
+  lvlMedium: "मध्यम",
+  lvlLow: "कमी",
+  recentTitle: "अलीकडील स्कॅन",
+  recentEmpty: "कोणताही उत्पादन स्कॅन किंवा शोधा — ते इथे दिसेल.",
 }

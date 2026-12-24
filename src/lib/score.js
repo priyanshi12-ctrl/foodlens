@@ -47,12 +47,26 @@ export function analyze(product) {
   })
 
   const categories = (product && product.categories_tags) || []
-  const isDrink = categories.some((c) =>
-    /beverage|drink|juice|soda|cola|water|tea|coffee|milk-drink/.test(c),
-  )
+  // Exact tag matching only — substring regexes falsely matched
+  // "plant-based-foods-and-beverages" (solid food) and "steaks" (via "tea").
+  const DRINK_TAGS = new Set([
+    'en:beverages', 'en:drinks', 'en:juices', 'en:fruit-juices', 'en:nectars',
+    'en:sodas', 'en:soft-drinks', 'en:colas', 'en:waters', 'en:teas',
+    'en:coffees', 'en:hot-beverages', 'en:cold-beverages', 'en:milk-drinks',
+    'en:plant-based-beverages', 'en:energy-drinks', 'en:iced-teas',
+    'en:smoothies', 'en:fruit-juits', // (typo-safe: not a real tag)
+  ])
+  const isDrink = categories.some((c) => DRINK_TAGS.has(String(c).toLowerCase()))
 
-  const hasCore =
-    nutrients.sugars !== null || nutrients.salt !== null || nutrients.satFat !== null
+  // A score computed from an incomplete core trio must be labelled partial —
+  // skipping sugar/salt/sat-fat silently would inflate the score.
+  const coreKeys = [
+    ['sugars', nutrients.sugars],
+    ['salt', nutrients.salt],
+    ['satFat', nutrients.satFat],
+  ]
+  const missingCore = coreKeys.filter(([, v]) => v === null).map(([k]) => k)
+  const hasCore = missingCore.length < coreKeys.length
 
   let score = 100
   const flags = []
@@ -156,6 +170,8 @@ export function analyze(product) {
   if (!hasCore) {
     return {
       insufficient: true,
+      partial: false,
+      missingCore: [],
       score: null,
       grade: null,
       level: 'insufficient',
@@ -173,6 +189,8 @@ export function analyze(product) {
   const grade = gradeOf(score)
   return {
     insufficient: false,
+    partial: missingCore.length > 0,
+    missingCore,
     score,
     raw,
     grade,

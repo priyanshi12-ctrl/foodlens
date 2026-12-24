@@ -48,15 +48,17 @@ function Cell({ value, isWinner, dim }) {
 export default function Compare({ current }) {
   const { t } = useLang()
   const [q, setQ] = useState('')
+  const [query, setQuery] = useState('') // submitted term — search runs on Enter only
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [other, setOther] = useState(null)
   const inputRef = useRef(null)
 
   useEffect(() => {
-    const term = q.trim()
+    const term = query.trim()
     if (term.length < 2) {
       setResults([])
+      setLoading(false)
       return
     }
     setLoading(true)
@@ -80,7 +82,7 @@ export default function Compare({ current }) {
       clearTimeout(timer)
       ctrl.abort()
     }
-  }, [q, current.code])
+  }, [query, current.code])
 
   const mA = metrics(current)
   const mB = other ? metrics(other) : null
@@ -108,7 +110,7 @@ export default function Compare({ current }) {
   )
 
   return (
-    <Section className="mt-4" title={t('cmp_title')} subtitle={t('cmp_sub')}>
+    <Section className="mt-4" title={t('cmp_title')} subtitle={t('cmp_sub')} collapsed>
       {!other && (
         <>
           <div className="relative">
@@ -117,6 +119,12 @@ export default function Compare({ current }) {
               type="text"
               value={q}
               onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault()
+                  setQuery(e.currentTarget.value)
+                }
+              }}
               placeholder={t('cmp_placeholder')}
               aria-label={t('cmp_placeholder')}
               className="h-12 w-full rounded-xl border border-stone-300 bg-white pl-4 pr-4 text-sm text-stone-900 outline-none transition focus:border-green-500 focus:ring-2 focus:ring-green-100 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-100 dark:placeholder-stone-500 dark:focus:ring-green-900"
@@ -141,6 +149,7 @@ export default function Compare({ current }) {
                     onClick={() => {
                       setOther(p)
                       setQ('')
+                      setQuery('')
                       setResults([])
                     }}
                     className="flex items-center justify-between gap-2 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-left transition hover:border-green-400 hover:shadow-sm dark:border-stone-700 dark:bg-stone-800 dark:hover:border-green-700"
@@ -219,6 +228,7 @@ export default function Compare({ current }) {
               onClick={() => {
                 setOther(null)
                 setQ('')
+                setQuery('')
                 setTimeout(() => inputRef.current?.focus(), 0)
               }}
               className="rounded-full border border-stone-300 bg-white px-4 py-1.5 text-xs font-bold text-stone-600 transition hover:border-green-500 hover:text-green-700 dark:border-stone-600 dark:bg-stone-800 dark:text-stone-300 dark:hover:border-green-600 dark:hover:text-green-400"

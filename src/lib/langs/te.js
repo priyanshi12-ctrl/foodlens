@@ -103,4 +103,12 @@ export default {
   vsStop: 'వాయిస్ సెర్చ్ ఆపండి',
   vsListening: 'వింటోంది… “Parle-G” అని చెప్పండి',
   speakBtn: 'తీర్పు వినండి',
+  partialData: "పాక్షిక డేటా",
+  noIngredientData: "ఈ ఉత్పత్తి పదార్థాల డేటా ఇంకా లేదు.",
+  pressEnter: "వెతకడానికి Enter నొక్కండి (Open Food Facts టైప్ చేస్తున్నప్పుడు వెతుకులాటకు అనుమతి ఇవ్వదు)",
+  lvlHigh: "ఎక్కువ",
+  lvlMedium: "మధ్యస్థం",
+  lvlLow: "తక్కువ",
+  recentTitle: "ఇటీవలి స్కాన్లు",
+  recentEmpty: "ఏదైనా ఉత్పత్తిని స్కాన్ చేయండి లేదా వెతకండి — అది ఇక్కడ కనిపిస్తుంది.",
 }

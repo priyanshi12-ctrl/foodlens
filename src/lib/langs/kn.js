@@ -103,4 +103,12 @@ export default {
   vsStop: 'ವಾಯ್ಸ್ ಸರ್ಚ್ ನಿಲ್ಲಿಸಿ',
   vsListening: 'ಕೇಳಲಾಗುತ್ತಿದೆ… “Parle-G” ಎಂದು ಹೇಳಿ',
   speakBtn: 'ತೀರ್ಪು ಕೇಳಿ',
+  partialData: "ಆಂಶಿಕ ಡೇಟಾ",
+  noIngredientData: "ಈ ಉತ್ಪನ್ನದ ಸಾಮಗ್ರಿ ಡೇಟಾ ಇನ್ನೂ ಇಲ್ಲ.",
+  pressEnter: "ಹುಡುಕಲು Enter ಒತ್ತಿ (Open Food Facts ಟೈಪ್ ಮಾಡುವಾಗ ಹುಡುಕಾಟಕ್ಕೆ ಅನುಮತಿಸುವುದಿಲ್ಲ)",
+  lvlHigh: "ಹೆಚ್ಚು",
+  lvlMedium: "ಮಧ್ಯಮ",
+  lvlLow: "ಕಡಿಮೆ",
+  recentTitle: "ಇತ್ತೀತಿನ ಸ್ಕ್ಯಾನ್‌ಗಳು",
+  recentEmpty: "ಯಾವುದಾದರೂ ಉತ್ಪನ್ನವನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ ಅಥವಾ ಹುಡುಕಿ — ಅದು ಇಲ್ಲಿ ಕಾಣುತ್ತದೆ.",
 }

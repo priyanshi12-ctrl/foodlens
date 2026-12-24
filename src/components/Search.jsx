@@ -1,62 +1,63 @@
 import { useEffect, useRef, useState } from 'react'
-import { searchProducts } from '../lib/off.js'
+import { searchProducts, imageUrl } from '../lib/off.js'
 import { searchSeeds } from '../data/fallback.js'
 import { useLang } from '../lib/i18n.js'
 import ProductCard from './ProductCard.jsx'
 import VoiceButton from './VoiceSearch.jsx'
-import { Pill, ScanIcon, SearchIcon, Spinner } from './ui.jsx'
+import { GradeBadge, Pill, ScanIcon, SearchIcon, Spinner } from './ui.jsx'
 
 const QUICK = ['Parle-G', 'Maggi', "Lay's", 'Thums Up', 'Kurkure']
 
-function HomeSections() {
+function RecentScans({ onOpen }) {
   const { t } = useLang()
-  const steps = [
-    { icon: '🔍', title: t('step1'), desc: t('step1d') },
-    { icon: '✅', title: t('step2'), desc: t('step2d') },
-    { icon: '🔄', title: t('step3'), desc: t('step3d') },
-  ]
-  const whys = [
-    { icon: '🇮🇳', title: t('why1'), desc: t('why1d') },
-    { icon: '⚖️', title: t('why2'), desc: t('why2d') },
-    { icon: '🌱', title: t('why3'), desc: t('why3d') },
-  ]
-  return (
-    <div className="mt-10 space-y-10 pb-4">
-      <div>
-        <h2 className="text-center text-xl font-black text-stone-900 dark:text-stone-100">
-          {t('howTitle')}
-        </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {steps.map((s, i) => (
-            <div
-              key={i}
-              className="fade-up rounded-2xl border border-stone-200 bg-white p-5 text-center shadow-sm dark:border-stone-800 dark:bg-stone-900"
-              style={{ animationDelay: `${i * 60}ms` }}
-            >
-              <div className="text-3xl">{s.icon}</div>
-              <h3 className="mt-2 font-bold dark:text-stone-100">{s.title}</h3>
-              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{s.desc}</p>
-            </div>
-          ))}
-        </div>
+  let items = []
+  try {
+    items = JSON.parse(localStorage.getItem('fl_recent') || '[]')
+  } catch {
+    items = []
+  }
+  if (!items.length) {
+    return (
+      <div className="mt-10 rounded-2xl border border-dashed border-stone-300 bg-white/60 p-6 text-center text-sm text-stone-400 dark:border-stone-700 dark:bg-stone-900/50 dark:text-stone-500">
+        {t('recentEmpty')}
       </div>
-      <div>
-        <h2 className="text-center text-xl font-black text-stone-900 dark:text-stone-100">
-          {t('whyTitle')}
-        </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-          {whys.map((w, i) => (
-            <div
-              key={i}
-              className="fade-up rounded-2xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900"
-              style={{ animationDelay: `${i * 60}ms` }}
+    )
+  }
+  return (
+    <div className="mt-10 pb-4">
+      <h2 className="text-center text-xl font-black text-stone-900 dark:text-stone-100">
+        {t('recentTitle')}
+      </h2>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((p, i) => {
+          const img = imageUrl(p)
+          return (
+            <button
+              key={p.code || i}
+              type="button"
+              onClick={() => onOpen(p)}
+              className="fade-up flex items-center gap-3 rounded-2xl border border-stone-200 bg-white p-3 text-left shadow-sm transition hover:border-green-400 hover:shadow dark:border-stone-800 dark:bg-stone-900 dark:hover:border-green-700"
+              style={{ animationDelay: `${Math.min(i, 6) * 40}ms` }}
             >
-              <div className="text-2xl">{w.icon}</div>
-              <h3 className="mt-2 font-bold dark:text-stone-100">{w.title}</h3>
-              <p className="mt-1 text-sm text-stone-500 dark:text-stone-400">{w.desc}</p>
-            </div>
-          ))}
-        </div>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-stone-100 dark:bg-stone-800">
+                {img ? (
+                  <img src={img} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <span className="text-xl" aria-hidden="true">📦</span>
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm font-bold text-stone-900 dark:text-stone-100">
+                  {p.product_name || p.code}
+                </span>
+                <span className="block truncate text-xs text-stone-400 dark:text-stone-500">
+                  {[p.brands, p.quantity].filter(Boolean).join(' · ') || p.code}
+                </span>
+              </span>
+              {p._grade && <GradeBadge grade={p._grade} size="sm" />}
+            </button>
+          )
+        })}
       </div>
     </div>
   )
@@ -70,10 +71,11 @@ export default function Search({ onOpen, onScan }) {
   const [offline, setOffline] = useState(false)
   const [listening, setListening] = useState(false)
   const [voiceText, setVoiceText] = useState('')
+  const [query, setQuery] = useState('') // submitted term — searches run on Enter/voice/chips only
   const inputRef = useRef(null)
 
   useEffect(() => {
-    const term = q.trim()
+    const term = query.trim()
     if (term.length < 2) {
       setResults([])
       setOffline(false)
@@ -105,7 +107,7 @@ export default function Search({ onOpen, onScan }) {
       clearTimeout(timer)
       ctrl.abort()
     }
-  }, [q])
+  }, [query])
 
   const term = q.trim()
   const showHome = term.length < 2
@@ -138,6 +140,12 @@ export default function Search({ onOpen, onScan }) {
               onChange={(e) => {
                 if (!listening) setQ(e.target.value)
               }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !listening) {
+                  e.preventDefault()
+                  setQuery(e.currentTarget.value)
+                }
+              }}
               placeholder={listening ? t('vsListening') : t('searchPlaceholder')}
               aria-label={listening ? t('vsListening') : t('searchPlaceholder')}
               className="h-14 w-full rounded-2xl border border-stone-300 bg-white pl-12 pr-14 text-base text-stone-900 shadow-lg shadow-stone-200/60 outline-none transition focus:border-green-500 focus:ring-4 focus:ring-green-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder-stone-500 dark:shadow-none dark:focus:ring-green-900 sm:rounded-full"
@@ -147,6 +155,7 @@ export default function Search({ onOpen, onScan }) {
                 type="button"
                 onClick={() => {
                   setQ('')
+                  setQuery('')
                   inputRef.current?.focus()
                 }}
                 aria-label="Clear"
@@ -163,6 +172,7 @@ export default function Search({ onOpen, onScan }) {
                 setListening(false)
                 setVoiceText('')
                 setQ(text)
+                setQuery(text)
                 inputRef.current?.focus()
               }}
             />
@@ -182,11 +192,19 @@ export default function Search({ onOpen, onScan }) {
           <span className="text-xs font-semibold uppercase tracking-wide text-stone-400 dark:text-stone-500">
             {t('quickTry')}
           </span>
+          {q.trim().length >= 2 && q.trim() !== query.trim() && (
+            <p className="mt-2 w-full text-center text-xs font-semibold text-stone-400 dark:text-stone-500">
+              ⏎ {t('pressEnter')}
+            </p>
+          )}
           {QUICK.map((chip) => (
             <button
               key={chip}
               type="button"
-              onClick={() => setQ(chip)}
+              onClick={() => {
+                setQ(chip)
+                setQuery(chip)
+              }}
               className="rounded-full border border-stone-200 bg-white px-3 py-1 text-sm font-medium text-stone-600 transition hover:border-green-400 hover:text-green-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-300 dark:hover:border-green-600 dark:hover:text-green-400"
             >
               {chip}
@@ -228,7 +246,7 @@ export default function Search({ onOpen, onScan }) {
           </div>
         )}
 
-        {showHome && <HomeSections />}
+        {showHome && <RecentScans onOpen={onOpen} />}
       </section>
     </div>
   )

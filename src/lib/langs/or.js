@@ -103,4 +103,12 @@ export default {
   vsStop: 'ଭଏସ୍ ସର୍ଚ ବନ୍ଦ',
   vsListening: 'ଶୁଣୁଛି… “Parle-G” କୁହନ୍ତୁ',
   speakBtn: 'ମତ ଶୁଣନ୍ତୁ',
+  partialData: "ଆଂଶିକ ତଥ୍ୟ",
+  noIngredientData: "ଏହି ଉତ୍ପାଦର ସାମଗ୍ରୀ ତଥ୍ୟ ଏଯାଏଁ ନାହିଁ।",
+  pressEnter: "ଖୋଜିବାକୁ Enter ଚାପନ୍ତୁ (Open Food Facts ଟାଇପ୍ କରିବା ସମୟରେ ଖୋଜକୁ ଅନୁମତି ଦିଏ ନାହିଁ)",
+  lvlHigh: "ଅଧିକ",
+  lvlMedium: "ମଧ୍ୟମ",
+  lvlLow: "କମ୍",
+  recentTitle: "ସାମ୍ପ୍ରତିକ ସ୍କାନ୍",
+  recentEmpty: "କୌଣସି ଉତ୍ପାଦ ସ୍କାନ୍ କିମ୍ବା ଖୋଜନ୍ତୁ — ତାହା ଏଠାରେ ଦେଖାଯିବ।",
 }

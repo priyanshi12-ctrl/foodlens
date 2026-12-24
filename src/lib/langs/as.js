@@ -103,4 +103,12 @@ export default {
   vsStop: 'ভইচ সার্চ বন্ধ',
   vsListening: 'শুনি আছে… “Parle-G” কওক',
   speakBtn: 'মূল্যায়ন শুনক',
+  partialData: "আংশিক তথ্য",
+  noIngredientData: "এই উৎপাদনৰ উপাদানৰ তথ্য এতিয়াও নাই।",
+  pressEnter: "সন্ধান কৰিবলৈ Enter টিপক (Open Food Facts টাইপ কৰোতে সন্ধানক অনুমতি দিয়ে নাই)",
+  lvlHigh: "বেছি",
+  lvlMedium: "মজলীয়া",
+  lvlLow: "কম",
+  recentTitle: "শেহতীয়া স্কেন",
+  recentEmpty: "যিকোনো পণ্য স্কেন বা সন্ধান কৰক — ই ইয়াত দেখা যাব।",
 }

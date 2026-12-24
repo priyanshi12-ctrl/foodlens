@@ -187,7 +187,7 @@ export default function App() {
         </header>
 
         {/* Main */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10">
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-24 md:pb-10">
           {productCode ? (
             <ProductPage
               key={productCode}
@@ -202,7 +202,7 @@ export default function App() {
 
         {/* Footer */}
         <footer className="border-t border-stone-200 bg-white dark:border-stone-800 dark:bg-stone-900">
-          <div className="mx-auto max-w-5xl space-y-1.5 px-4 py-7 text-center text-xs text-stone-400 dark:text-stone-500">
+          <div className="mx-auto max-w-5xl space-y-1.5 px-4 pb-24 pt-7 text-center text-xs text-stone-400 dark:text-stone-500 md:pb-7">
             <p>{translate(lang, 'disclaimer')}</p>
             <p>
               🌿 {translate(lang, 'dataBy')} ·{' '}
@@ -218,6 +218,29 @@ export default function App() {
             <p>{translate(lang, 'footerNote')}</p>
           </div>
         </footer>
+
+        {/* Thumb-reachable scan action — mobile only (user review) */}
+        <button
+          type="button"
+          onClick={() => setScanOpen(true)}
+          aria-label={translate(lang, 'scanBtn')}
+          className="fixed inset-x-4 bottom-4 z-40 flex h-14 items-center justify-center gap-2 rounded-2xl bg-green-600 text-base font-black text-white shadow-lg shadow-green-600/30 transition active:scale-[0.98] dark:bg-green-500 dark:text-stone-950 md:hidden"
+        >
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.7a1 1 0 0 0 .83-.45l.94-1.4A1 1 0 0 1 9.76 3.7h4.48a1 1 0 0 1 .83.45l.94 1.4a1 1 0 0 0 .83.45h1.7A2.5 2.5 0 0 1 21 8.5v9A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z" />
+            <circle cx="12" cy="13" r="3.2" />
+          </svg>
+          {translate(lang, 'scanBtn')}
+        </button>
 
         {scanOpen && (
           <BarcodeModal onClose={() => setScanOpen(false)} onFound={scanFound} />

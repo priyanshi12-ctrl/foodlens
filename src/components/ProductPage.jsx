@@ -31,19 +31,36 @@ function categoryEmoji(p) {
   return '📦'
 }
 
+const NUT_BANDS = {
+  sugars: [5, 15],
+  salt: [0.3, 1.5],
+  satFat: [1.5, 5],
+  fat: [3, 17.5],
+}
+
+/** High / Medium / Low for a nutrient — pairs a text label with the colour. */
+function nutLevel(key, v) {
+  if (v == null) return null
+  const b = NUT_BANDS[key]
+  if (!b) return null
+  if (v > b[1]) return 'High'
+  if (v > b[0]) return 'Medium'
+  return 'Low'
+}
+
 function nutTone(key, v) {
   if (v == null) return 'text-stone-900 dark:text-stone-100'
-  const bands = {
-    sugars: [5, 15],
-    salt: [0.3, 1.5],
-    satFat: [1.5, 5],
-    fat: [3, 17.5],
-  }
-  const b = bands[key]
+  const b = NUT_BANDS[key]
   if (!b) return 'text-stone-900 dark:text-stone-100'
   if (v > b[1]) return 'text-red-600 dark:text-red-400'
-  if (v > b[0]) return 'text-amber-600 dark:text-amber-400'
+  if (v > b[0]) return 'text-amber-700 dark:text-amber-300' // darker yellow (readability)
   return 'text-green-700 dark:text-green-400'
+}
+
+const LEVEL_CHIP = {
+  High: 'bg-red-100 text-red-700 dark:bg-red-900/50 dark:text-red-300',
+  Medium: 'bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-200',
+  Low: 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300',
 }
 
 function nutriTone(g) {
@@ -54,7 +71,7 @@ function nutriTone(g) {
 
 const fmt = (v) => (Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10))
 
-function NutCell({ label, value, unit, tone }) {
+function NutCell({ label, value, unit, tone, level, levelText }) {
   return (
     <div className="rounded-xl bg-stone-50 p-3 text-center dark:bg-stone-800">
       <div className={`text-lg font-black leading-tight sm:text-xl ${tone}`}>{value}</div>
@@ -62,6 +79,13 @@ function NutCell({ label, value, unit, tone }) {
         {label}
       </div>
       <div className="text-[10px] text-stone-400 dark:text-stone-500">{unit}</div>
+      {level && (
+        <span
+          className={`mt-1.5 inline-block rounded-full px-2 py-px text-[9px] font-black uppercase tracking-wide ${LEVEL_CHIP[level]}`}
+        >
+          {levelText}
+        </span>
+      )}
     </div>
   )
 }
@@ -112,6 +136,21 @@ export default function ProductPage({ code, initialProduct, onBack }) {
     }
   }, [code]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Remember recent scans (local, no login) for the home screen.
+  useEffect(() => {
+    if (status !== 'ready' || !product) return
+    try {
+      const snap = { ...product, _grade: analyze(product).grade, _ts: Date.now() }
+      const list = JSON.parse(localStorage.getItem('fl_recent') || '[]').filter(
+        (x) => x.code !== product.code,
+      )
+      list.unshift(snap)
+      localStorage.setItem('fl_recent', JSON.stringify(list.slice(0, 10)))
+    } catch {
+      /* storage full or blocked — history is best-effort */
+    }
+  }, [status, product]) // eslint-disable-line react-hooks/exhaustive-deps
+
   if (status === 'loading') {
     return (
       <div className="flex flex-col items-center justify-center gap-3 py-24 text-stone-500 dark:text-stone-400">
@@ -142,7 +181,7 @@ export default function ProductPage({ code, initialProduct, onBack }) {
   const a = analyze(product)
   const color = levelColor(a.level)
   const img = imageUrl(product)
-  const swaps = getSwaps(product)
+  const swaps = getSwaps(product, lang)
   const additives = [...a.additives].sort(
     (x, y) => (RISK_ORDER[x.risk] ?? 9) - (RISK_ORDER[y.risk] ?? 9),
   )
@@ -151,16 +190,20 @@ export default function ProductPage({ code, initialProduct, onBack }) {
     : null
 
   const cells = []
+  const withLevel = (key) => {
+    const lv = nutLevel(key, a.nutrients[key])
+    return lv ? { level: lv, levelText: t(`lvl${lv}`) } : {}
+  }
   if (a.nutrients.kcal != null)
     cells.push({ label: t('energy'), value: Math.round(a.nutrients.kcal), unit: t('kcal'), tone: 'text-stone-900 dark:text-stone-100' })
   if (a.nutrients.sugars != null)
-    cells.push({ label: t('sugars'), value: fmt(a.nutrients.sugars), unit: t('g'), tone: nutTone('sugars', a.nutrients.sugars) })
+    cells.push({ label: t('sugars'), value: fmt(a.nutrients.sugars), unit: t('g'), tone: nutTone('sugars', a.nutrients.sugars), ...withLevel('sugars') })
   if (a.nutrients.fat != null)
-    cells.push({ label: t('fat'), value: fmt(a.nutrients.fat), unit: t('g'), tone: nutTone('fat', a.nutrients.fat) })
+    cells.push({ label: t('fat'), value: fmt(a.nutrients.fat), unit: t('g'), tone: nutTone('fat', a.nutrients.fat), ...withLevel('fat') })
   if (a.nutrients.satFat != null)
-    cells.push({ label: t('satFat'), value: fmt(a.nutrients.satFat), unit: t('g'), tone: nutTone('satFat', a.nutrients.satFat) })
+    cells.push({ label: t('satFat'), value: fmt(a.nutrients.satFat), unit: t('g'), tone: nutTone('satFat', a.nutrients.satFat), ...withLevel('satFat') })
   if (a.nutrients.salt != null)
-    cells.push({ label: t('salt'), value: fmt(a.nutrients.salt), unit: t('g'), tone: nutTone('salt', a.nutrients.salt) })
+    cells.push({ label: t('salt'), value: fmt(a.nutrients.salt), unit: t('g'), tone: nutTone('salt', a.nutrients.salt), ...withLevel('salt') })
   if (a.nutrients.fiber != null)
     cells.push({ label: t('fiber'), value: fmt(a.nutrients.fiber), unit: t('g'), tone: 'text-stone-900 dark:text-stone-100' })
   if (a.nutrients.protein != null)
@@ -190,6 +233,7 @@ export default function ProductPage({ code, initialProduct, onBack }) {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
             {product._seed && <Pill tone="amber">📊 {t('curatedEstimate')}</Pill>}
+            {a.partial && <Pill tone="amber">⚠ {t('partialData')}</Pill>}
             {isIndian(product) && <Pill tone="white">🇮🇳 {t('india')}</Pill>}
             {nutriGrade && (
               <Pill tone={nutriTone(nutriGrade)}>
@@ -206,6 +250,52 @@ export default function ProductPage({ code, initialProduct, onBack }) {
           </p>
           <p className="mt-0.5 font-mono text-xs text-stone-400 dark:text-stone-500">{product.code}</p>
         </div>
+      </div>
+
+      {/* Mobile-first: verdict + top two reasons on the first screen */}
+      <div
+        className="mt-3 rounded-2xl border p-4 md:hidden"
+        style={{ borderColor: `${color}40`, background: `${color}0d` }}
+      >
+        <div className="flex items-start gap-3">
+          <GradeBadge grade={a.insufficient ? '?' : a.grade} size="sm" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-black leading-snug" style={{ color }}>
+              {t(`verdict_${a.level}_t`)}
+            </p>
+            <p className="mt-0.5 text-xs leading-snug text-stone-600 dark:text-stone-300">
+              {t(`verdict_${a.level}_s`)}
+            </p>
+          </div>
+        </div>
+        {!a.insufficient && a.flags.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {a.flags.slice(0, 2).map((f) => (
+              <Pill
+                key={f}
+                tone={['highSugar', 'highSalt', 'highSatFat', 'highFat'].includes(f) ? 'red' : 'amber'}
+              >
+                ⚠ {t(`flag_${f}`)}
+              </Pill>
+            ))}
+          </div>
+        )}
+        {!a.insufficient && a.flags.length === 0 && a.breakdown.length > 0 && (
+          <ul className="mt-2.5 space-y-1">
+            {a.breakdown.slice(0, 2).map((b, i) => (
+              <li key={i} className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-stone-600 dark:text-stone-400">{t(b.labelKey)}</span>
+                <span
+                  className="font-black"
+                  style={{ color: b.amount > 0 ? '#16a34a' : '#dc2626' }}
+                >
+                  {b.amount > 0 ? '+' : ''}
+                  {b.amount}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Verdict */}
@@ -315,9 +405,13 @@ export default function ProductPage({ code, initialProduct, onBack }) {
       <Compare current={product} />
 
       {/* Additives */}
-      <Section className="mt-4" title={t('additivesTitle')} subtitle={t('additivesSub')}>
+      <Section className="mt-4" title={t('additivesTitle')} subtitle={t('additivesSub')} collapsed>
         {additives.length === 0 ? (
-          <p className="text-sm text-stone-500 dark:text-stone-400">{t('noAdditives')}</p>
+          <p className="text-sm text-stone-500 dark:text-stone-400">
+            {product.ingredients_text || (product.ingredients_tags || []).length
+              ? t('noAdditives')
+              : t('noIngredientData')}
+          </p>
         ) : (
           <div className="grid gap-2.5 sm:grid-cols-2">
             {additives.map((ad, i) => (

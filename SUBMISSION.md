@@ -10,7 +10,7 @@ Fill the two `[ ]` links after deployment. Everything else is ready to paste int
 
 **Problem it solves:** Packaged food labels are written for regulators, not people — ingredient lists are a wall of INS codes and marketing claims, and global label-checker apps barely cover Indian products (search Kurkure or Parle-G and they fail). Shoppers, parents and students can't make fast, informed choices at the aisle.
 
-**Solution:** FoodLens is a 12-language web app (English, हिंदी, বাংলा, मराठी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, অসমীয়া): tap the mic and SAY the product name (or search / barcode-scan) and get an honest A–F health verdict with an animated score ring, transparent penalty breakdown, 84 additives decoded in plain language, side-by-side Compare, and healthier swap suggestions — verdicts read aloud. Works offline via a curated fallback dataset, no login, dark mode, shareable product links.
+**Solution:** FoodLens is a 12-language web app (English, हिंदी, বাংলा, मराठी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, অসমীয়া): tap the mic and SAY the product name (or search / barcode-scan) and get an honest A–F health verdict with an animated score ring, transparent penalty breakdown, 84 additives decoded in plain language, side-by-side Compare, and healthier swap suggestions (all in your language) — verdicts read aloud. Installable as an offline PWA (add to home screen), Enter-to-search per Open Food Facts policy with query caching, recent scans on the home screen, no login, dark mode, shareable product links.
 
 **Live link:** https://foodlens-tawny.vercel.app/
 
@@ -27,12 +27,12 @@ THE 45-SECOND DEMO (for judges)
 1. Tap the 🎤 mic and just SAY "Parle-G" → live transcript → results appear (voice search)
 2. Open it → animated score ring (0–100 → grade A–F), colour-coded nutrition, 84 additives decoded, 3 healthier swaps — tap 🔊 to hear the verdict read aloud
 3. Tap "Why this score?" → the exact penalty-by-penalty arithmetic behind the grade
-4. In "Compare", search "Maggi" → Parle-G vs Maggi side by side, winner highlighted per nutrient
+4. In "Compare" (collapsed until opened), search "Maggi" + press Enter → Parle-G vs Maggi side by side, winner highlighted per nutrient
 5. Open the 🌐 language menu → pick हिंदी (or বাংলা / தமிழ் — 12 languages) → whole app switches; 🌙 toggles dark mode
 6. Honest failure: try an unknown barcode → we say "not found" / "not enough data" — never a fabricated score
 7. Shareable deep link: https://foodlens-tawny.vercel.app/#/product/8901719134845
 
-Verified by a 21-check Playwright e2e suite (search, Indian-first ranking, voice mic, score ring, breakdown, compare, 12-language menu, i18n, dark mode, deep links). Data: live from Open Food Facts (ODbL) with a curated offline fallback — no login, no API keys.
+Verified by a 21-check Playwright e2e suite (search, Indian-first ranking, voice mic, score ring, breakdown, compare, 12-language menu, i18n, dark mode, deep links) plus 10 scoring-engine unit tests. Installable PWA with offline shell. Data: live from Open Food Facts (ODbL) with a curated offline fallback — no login, no API keys.
 ```
 
 ## Dashboard field: "Tech stack" (paste-ready)

@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useLang } from '../lib/i18n.js'
 
 /**
- * Camera barcode scanner (BarcodeDetector API where available) with a
- * manual-entry fallback for browsers without support.
+ * Camera barcode scanner: native BarcodeDetector where available (Chrome),
+ * dynamic-import ZXing fallback elsewhere (iPhone Safari, Firefox), and a
+ * manual-entry fallback when there is no camera at all.
  */
 export default function BarcodeModal({ onClose, onFound }) {
   const { t } = useLang()
@@ -13,9 +14,12 @@ export default function BarcodeModal({ onClose, onFound }) {
   const videoRef = useRef(null)
   const streamRef = useRef(null)
   const timerRef = useRef(null)
+  const zxingControlsRef = useRef(null)
+  const zxingReaderRef = useRef(null)
 
-  const supported =
-    typeof window !== 'undefined' && 'BarcodeDetector' in window && navigator.mediaDevices
+  const hasNative =
+    typeof window !== 'undefined' && 'BarcodeDetector' in window
+  const hasCamera = typeof navigator !== 'undefined' && !!navigator.mediaDevices
 
   useEffect(() => {
     const onKey = (e) => {
@@ -29,37 +33,84 @@ export default function BarcodeModal({ onClose, onFound }) {
     let cancelled = false
 
     async function start() {
-      if (!supported) {
+      if (!hasCamera) {
         setCameraError(true)
         return
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: 'environment' },
-        })
-        if (cancelled) {
-          stream.getTracks().forEach((tr) => tr.stop())
-          return
-        }
-        streamRef.current = stream
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream
-          await videoRef.current.play().catch(() => {})
-        }
-        setScanning(true)
-        const detector = new window.BarcodeDetector()
-        timerRef.current = setInterval(async () => {
-          if (!videoRef.current || videoRef.current.readyState < 2) return
-          try {
-            const codes = await detector.detect(videoRef.current)
-            if (codes && codes.length > 0) {
-              clearInterval(timerRef.current)
-              onFound(codes[0].rawValue)
-            }
-          } catch {
-            /* transient decode errors are fine */
+        if (hasNative) {
+          // --- Path A: native BarcodeDetector (Chrome/Android) ---
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: 'environment' },
+          })
+          if (cancelled) {
+            stream.getTracks().forEach((tr) => tr.stop())
+            return
           }
-        }, 400)
+          streamRef.current = stream
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream
+            await videoRef.current.play().catch(() => {})
+          }
+          setScanning(true)
+          const detector = new window.BarcodeDetector()
+          timerRef.current = setInterval(async () => {
+            if (!videoRef.current || videoRef.current.readyState < 2) return
+            try {
+              const codes = await detector.detect(videoRef.current)
+              if (codes && codes.length > 0) {
+                clearInterval(timerRef.current)
+                onFound(codes[0].rawValue)
+              }
+            } catch {
+              /* transient decode errors are fine */
+            }
+          }, 400)
+        } else {
+          // --- Path B: ZXing fallback (iPhone Safari, Firefox, others) ---
+          // Loaded on demand so browsers with native support never pay for it.
+          const [{ BrowserMultiFormatReader }, { DecodeHintType, BarcodeFormat }] =
+            await Promise.all([import('@zxing/browser'), import('@zxing/library')])
+          if (cancelled) return
+          const hints = new Map()
+          hints.set(DecodeHintType.POSSIBLE_FORMATS, [
+            BarcodeFormat.EAN_13,
+            BarcodeFormat.EAN_8,
+            BarcodeFormat.UPC_A,
+            BarcodeFormat.UPC_E,
+            BarcodeFormat.CODE_128,
+            BarcodeFormat.CODE_39,
+            BarcodeFormat.ITF,
+          ])
+          const reader = new BrowserMultiFormatReader(hints, {
+            delayBetweenScanAttempts: 350,
+          })
+          zxingReaderRef.current = reader
+          const controls = await reader.decodeFromVideoDevice(
+            undefined,
+            videoRef.current,
+            (result) => {
+              if (result) {
+                try {
+                  controls?.stop()
+                } catch {
+                  /* already stopped */
+                }
+                onFound(result.getText())
+              }
+            },
+          )
+          if (cancelled) {
+            try {
+              controls.stop()
+            } catch {
+              /* already stopped */
+            }
+            return
+          }
+          zxingControlsRef.current = controls
+          setScanning(true)
+        }
       } catch {
         setCameraError(true)
       }
@@ -69,6 +120,12 @@ export default function BarcodeModal({ onClose, onFound }) {
     return () => {
       cancelled = true
       if (timerRef.current) clearInterval(timerRef.current)
+      try {
+        zxingControlsRef.current?.stop()
+      } catch {
+        /* already stopped */
+      }
+      zxingReaderRef.current?.reset?.()
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((tr) => tr.stop())
         streamRef.current = null

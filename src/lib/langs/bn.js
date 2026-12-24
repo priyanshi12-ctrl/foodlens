@@ -103,4 +103,12 @@ export default {
   vsStop: 'ভয়েস সার্চ বন্ধ',
   vsListening: 'শোনা হচ্ছে… বলুন “Parle-G”',
   speakBtn: 'রায় শুনুন',
+  partialData: "আংশিক ডেটা",
+  noIngredientData: "এই পণ্যের উপাদানের ডেটা এখনো নেই।",
+  pressEnter: "খোঁজ করতে Enter চাপুন (Open Food Facts টাইপ করার সময় খোঁজ অনুমতি দেয় না)",
+  lvlHigh: "বেশি",
+  lvlMedium: "মাঝারি",
+  lvlLow: "কম",
+  recentTitle: "সাম্প্রতিক স্ক্যান",
+  recentEmpty: "কোনো পণ্য স্ক্যান বা খুঁজুন — সেটি এখানে দেখা যাবে।",
 }
