@@ -76,7 +76,7 @@ export default function VoiceButton({
       className={`absolute right-1.5 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border transition ${
         listening
           ? "border-brand bg-brand text-white dark:text-[#12161C]"
-          : "border-ink/20 bg-surface text-stone-500 hover:border-brand hover:text-brand dark:border-stone-600 dark:text-stone-300 dark:hover:border-brand dark:hover:text-brand"
+          : "border-ink/20 bg-surface text-ink/60 hover:border-brand hover:text-brand dark:hover:border-brand dark:hover:text-brand"
       }`}
     >
       {listening && <span className="voice-pulse" aria-hidden="true" />}

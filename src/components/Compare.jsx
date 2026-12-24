@@ -54,7 +54,7 @@ function Cell({ value, isWinner, dim }) {
           ? "bg-good/10 font-bold text-good"
           : dim
             ? "text-ink/50"
-            : "text-stone-700 dark:text-stone-300"
+            : "text-ink/80"
       }`}
     >
       {value}
@@ -154,7 +154,7 @@ export default function Compare({ current }) {
               }}
               placeholder={t("cmp_placeholder")}
               aria-label={t("cmp_placeholder")}
-              className="h-12 w-full rounded-xl border border-ink/20 bg-surface pl-4 pr-4 text-sm text-stone-900 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-stone-100 dark:placeholder-ink/40 dark:focus:ring-brand/30"
+              className="h-12 w-full rounded-xl border border-ink/20 bg-surface pl-4 pr-4 text-sm text-ink/80 outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20 dark:placeholder-ink/40 dark:focus:ring-brand/30"
             />
           </div>
           <div className="mt-3">
@@ -206,7 +206,7 @@ export default function Compare({ current }) {
           {/* Headers */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
             {header(current, mA)}
-            <span className="mt-6 rounded-full bg-stone-100 px-2 py-0.5 text-xs font-bold text-stone-500 dark:text-stone-400">
+            <span className="mt-6 rounded-full bg-ink/5 px-2 py-0.5 text-xs font-bold text-ink/60">
               {t("cmp_vs")}
             </span>
             {header(other, mB)}
@@ -269,7 +269,7 @@ export default function Compare({ current }) {
                 setQuery("");
                 setTimeout(() => inputRef.current?.focus(), 0);
               }}
-              className="rounded-full border border-ink/20 bg-surface px-4 py-1.5 text-xs font-bold text-stone-600 transition hover:border-brand hover:text-brand dark:border-stone-600 dark:text-stone-300 dark:hover:border-brand dark:hover:text-brand"
+              className="rounded-full border border-ink/20 bg-surface px-4 py-1.5 text-xs font-bold text-ink/80 transition hover:border-brand hover:text-brand dark:hover:border-brand dark:hover:text-brand"
             >
               ↻ {t("cmp_change")}
             </button>

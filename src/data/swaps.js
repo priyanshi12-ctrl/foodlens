@@ -16,6 +16,8 @@ const S = (emoji, name_en, name_hi, why_en, why_hi) => ({
 const RULES = [
   {
     re: /\b(?:biscuits?|cookies?|parle|good day|bourbon|marie|hide.?&?seek|glucose|rusk|khari)\b/i,
+    // Verified in docs/pack-audit.md: scores better than the trigger pack.
+    better: { code: "8901063093522", name: "Britannia Good Day Cashew (D)" },
     swaps: [
       S(
         "🫘",
@@ -42,6 +44,8 @@ const RULES = [
   },
   {
     re: /\b(?:chips?|kurkure|lays?|crisps?|namkeen|bhujia|bingo|mixture|sev|puffs?|fryums)\b/i,
+    // Verified in docs/pack-audit.md: C62 vs typical wafers at D.
+    better: { code: "8906010501570", name: "Balaji Wafers Crunchex (C)" },
     swaps: [
       S(
         "🍿",
@@ -68,6 +72,8 @@ const RULES = [
   },
   {
     re: /\b(?:noodles?|maggi|yippee|ramen|pasta|wai wai)\b/i,
+    // Verified in docs/pack-audit.md: atta noodles C55 vs instant noodles D.
+    better: { code: "8901058009729", name: "Masala Veg Atta Noodles (C)" },
     swaps: [
       S(
         "🍛",
@@ -263,7 +269,12 @@ const DEFAULT_SWAPS = [
 export function getSwaps(product, lang = "en") {
   const hay = `${product?.product_name || ""} ${(product?.categories_tags || []).join(" ")}`;
   for (const rule of RULES) {
-    if (rule.re.test(hay)) return localize(rule.swaps, lang);
+    if (rule.re.test(hay)) {
+      // Forward the verified better-product link onto the first card.
+      return localize(rule.swaps, lang).map((s, i) =>
+        i === 0 && rule.better ? { ...s, better: rule.better } : s,
+      );
+    }
   }
   return localize(DEFAULT_SWAPS, lang);
 }

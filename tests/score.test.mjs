@@ -29,7 +29,8 @@ test('drink penalty applies only to exact beverage tags', () => {
   )
   assert.equal(drink.isDrink, true)
   assert.ok(drink.breakdown.some((b) => b.labelKey === 'flag_liquidSugar'))
-  assert.equal(drink.score, 80) //100 -10 (sugar) -10 (liquid)
+  assert.ok(drink.breakdown.some((b) => b.labelKey === 'flag_heavySugar'))
+  assert.equal(drink.score, 45) //100 -10 (sugar tier) -10 (liquid) -35 (heavy ≥8 g/100 ml)
 
   // "plant-based-foods-and-beverages" is solid food — must NOT be a drink
   const solid = analyze(
@@ -117,4 +118,73 @@ test('grade colours exist for every grade', () => {
   for (const g of ['A', 'B', 'C', 'D', 'F']) {
     assert.match(GRADE_COLORS[g], /^#[0-9a-f]{6}$/i)
   }
+})
+
+// ── Household profile ─────────────────────────────────────────────
+
+test('profile: diabetes adds an extra sugar penalty with a reason', () => {
+  const base = analyze(P({ ...CORE_OK, sugars_100g: 16 }))
+  const withP = analyze(P({ ...CORE_OK, sugars_100g: 16 }), {
+    diabetes: true, bp: false, child: false, allergens: [],
+  })
+  assert.ok(withP.score < base.score, 'score must drop under diabetes profile')
+  assert.equal(withP.profileNotes[0].key, 'profNoteDiabetes')
+  assert.ok(withP.profileNotes[0].amount < 0)
+})
+
+test('profile: high BP adds an extra salt penalty with a reason', () => {
+  const base = analyze(P({ ...CORE_OK, salt_100g: 0.6 }))
+  const withP = analyze(P({ ...CORE_OK, salt_100g: 0.6 }), {
+    diabetes: false, bp: true, child: false, allergens: [],
+  })
+  assert.ok(withP.score < base.score)
+  assert.equal(withP.profileNotes[0].key, 'profNoteBp')
+})
+
+test('profile: selected allergen hit → avoid, grade F, with reason', () => {
+  const a = analyze(P(CORE_OK, { ingredients_text: 'Wheat flour, milk solids, sugar' }), {
+    diabetes: false, bp: false, child: false, allergens: ['milk'],
+  })
+  assert.equal(a.avoid, true)
+  assert.equal(a.avoidAllergen, 'milk')
+  assert.equal(a.grade, 'F')
+  assert.equal(a.level, 'bad')
+})
+
+test('profile: no allergen present → no avoidance', () => {
+  const a = analyze(P(CORE_OK, { ingredients_text: 'Wheat flour, sugar, palm oil' }), {
+    diabetes: false, bp: false, child: false, allergens: ['milk'],
+  })
+  assert.equal(a.avoid, false)
+  assert.equal(a.avoidAllergen, null)
+})
+
+test('profile: absent → identical to base score, no notes', () => {
+  const base = analyze(P({ ...CORE_OK, sugars_100g: 16 }))
+  const none = analyze(P({ ...CORE_OK, sugars_100g: 16 }), null)
+  assert.equal(none.score, base.score)
+  assert.deepEqual(none.profileNotes, [])
+  assert.equal(none.avoid, false)
+})
+
+test('sugary drink: a cola is graded D, never better than the biscuit', () => {
+  const cola = analyze(
+    P({
+      sugars_100g: 10.6,
+      salt_100g: 0.01,
+      "saturated-fat_100g": 0,
+      fat_100g: 0,
+    }, { categories_tags: ["en:colas"] }),
+  )
+  assert.equal(cola.isDrink, true)
+  assert.ok(cola.score < 50, `expected D-range score, got ${cola.score}`)
+  assert.equal(cola.grade, 'D')
+  assert.ok(cola.flags.includes('heavySugar'))
+})
+
+test('sourcelist: WHO/FSSAI references are published', async () => {
+  const { SOURCES } = await import('../src/lib/score.js')
+  assert.ok(SOURCES.length >= 3)
+  assert.ok(SOURCES.some((s) => s.url.includes('who.int')))
+  assert.ok(SOURCES.some((s) => s.url.includes('fssai')))
 })

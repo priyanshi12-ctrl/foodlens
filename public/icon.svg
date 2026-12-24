@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="FoodLens">
-  <rect width="512" height="512" rx="112" fill="#16a34a"/>
+  <rect width="512" height="512" rx="112" fill="#2b3a8c"/>
   <circle cx="232" cy="232" r="128" fill="none" stroke="#ffffff" stroke-width="40"/>
   <line x1="326" y1="326" x2="416" y2="416" stroke="#ffffff" stroke-width="44" stroke-linecap="round"/>
-  <path d="M172 244c8-56 52-92 108-96-4 56-48 92-108 96z" fill="#bbf7d0"/>
-  <path d="M172 244c36-8 72-32 96-64" fill="none" stroke="#16a34a" stroke-width="14" stroke-linecap="round"/>
+  <path d="M172 244c8-56 52-92 108-96-4 56-48 92-108 96z" fill="#dfe3fa"/>
+  <path d="M172 244c36-8 72-32 96-64" fill="none" stroke="#2b3a8c" stroke-width="14" stroke-linecap="round"/>
 </svg>

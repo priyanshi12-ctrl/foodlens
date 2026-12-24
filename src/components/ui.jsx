@@ -65,7 +65,7 @@ export function ScoreRing({ score, color, size = 112 }) {
         r={r}
         fill="none"
         strokeWidth="9"
-        className="text-stone-200 dark:text-stone-700"
+        className="text-ink/40"
         stroke="currentColor"
       />
       <circle
@@ -133,8 +133,8 @@ const TONES = {
   green: "bg-good/10 text-good border-good/30",
   amber: "bg-caution/10 text-caution border-caution/30",
   red: "bg-limit/10 text-limit border-limit/30",
-  slate: "bg-stone-100 text-stone-600 border-ink/10 dark:text-stone-300 ",
-  white: "bg-surface text-stone-700 border-ink/10 dark:text-stone-200 ",
+  slate: "bg-ink/5 text-ink/80 border-ink/10 ",
+  white: "bg-surface text-ink/80 border-ink/10 ",
 };
 
 export function Pill({ tone = "slate", children, className = "" }) {
@@ -171,7 +171,7 @@ export function Section({
             </span>
             <span
               aria-hidden="true"
-              className="shrink-0 text-sm text-stone-400 transition group-open:rotate-90 dark:text-stone-500"
+              className="shrink-0 text-sm text-ink/60 transition group-open:rotate-90"
             >
               ▸
             </span>

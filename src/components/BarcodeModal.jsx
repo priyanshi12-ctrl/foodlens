@@ -157,14 +157,14 @@ export default function BarcodeModal({ onClose, onFound }) {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold dark:text-stone-100">
+          <h2 className="text-lg font-bold">
             {t("scanBtn")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-stone-500 hover:bg-stone-100 dark:text-stone-400 dark:hover:bg-stone-800"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-ink/60 hover:bg-ink/5"
           >
             ✕
           </button>
@@ -178,13 +178,13 @@ export default function BarcodeModal({ onClose, onFound }) {
             className={`aspect-video w-full object-cover ${cameraError ? "hidden" : ""}`}
           />
           {cameraError && (
-            <div className="flex aspect-video flex-col items-center justify-center gap-2 p-6 text-center text-stone-300">
+            <div className="flex aspect-video flex-col items-center justify-center gap-2 p-6 text-center text-ink/60">
               <span className="text-4xl">📷</span>
               <p className="text-sm">{t("scanUnsupported")}</p>
             </div>
           )}
           {!cameraError && (
-            <div className="flex items-center justify-center gap-2 bg-stone-800 py-2 text-xs text-stone-300">
+            <div className="flex items-center justify-center gap-2 bg-stone-800 py-2 text-xs text-ink/60">
               {scanning ? (
                 <>
                   <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-brand" />
@@ -209,7 +209,7 @@ export default function BarcodeModal({ onClose, onFound }) {
               value={manual}
               onChange={(e) => setManual(e.target.value)}
               placeholder="8901719134845"
-              className="h-12 flex-1 rounded-xl border border-ink/20 bg-surface px-4 text-stone-900 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:text-stone-100 dark:focus:ring-brand/30"
+              className="h-12 flex-1 rounded-xl border border-ink/20 bg-surface px-4 text-ink/80 outline-none focus:border-brand focus:ring-2 focus:ring-brand/20 dark:focus:ring-brand/30"
             />
             <button
               type="submit"

@@ -18,7 +18,7 @@ function RecentScans({ onOpen }) {
   }
   if (!items.length) {
     return (
-      <div className="mt-10 rounded-2xl border border-dashed border-ink/20 bg-surface/60 p-6 text-center text-sm text-stone-400 dark:bg-surface/50 dark:text-stone-500">
+      <div className="mt-10 rounded-2xl border border-dashed border-ink/20 bg-surface/60 p-6 text-center text-sm text-ink/60 dark:bg-surface/50">
         {t("recentEmpty")}
       </div>
     );
@@ -152,7 +152,7 @@ export default function Search({ onOpen, onScan }) {
                 listening ? t("vsListening") : t("searchPlaceholder")
               }
               aria-label={listening ? t("vsListening") : t("searchPlaceholder")}
-              className="h-14 w-full rounded-2xl border border-ink/20 bg-surface pl-12 pr-14 text-base text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/20 dark:bg-surface dark:text-stone-100 dark:placeholder-ink/40 dark:focus:ring-brand/30 sm:rounded-full"
+              className="h-14 w-full rounded-2xl border border-ink/20 bg-surface pl-12 pr-14 text-base text-ink outline-none transition focus:border-brand focus:ring-4 focus:ring-brand/20 dark:bg-surface dark:placeholder-ink/40 dark:focus:ring-brand/30 sm:rounded-full"
             />
             {q && !listening && (
               <button
@@ -163,7 +163,7 @@ export default function Search({ onOpen, onScan }) {
                   inputRef.current?.focus();
                 }}
                 aria-label="Clear"
-                className="absolute right-12 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
+                className="absolute right-12 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-ink/60 hover:bg-ink/5 hover:text-ink/80"
               >
                 ✕
               </button>
@@ -218,7 +218,7 @@ export default function Search({ onOpen, onScan }) {
                 setQ(chip);
                 setQuery(chip);
               }}
-              className="rounded-full border border-ink/10 bg-surface px-3 py-1 text-sm font-medium text-stone-600 transition hover:border-brand hover:text-brand dark:bg-surface dark:text-stone-300 dark:hover:border-brand dark:hover:text-brand"
+              className="rounded-full border border-ink/10 bg-surface px-3 py-1 text-sm font-medium text-ink/80 transition hover:border-brand hover:text-brand dark:bg-surface dark:hover:border-brand dark:hover:text-brand"
             >
               {chip}
             </button>
@@ -230,7 +230,7 @@ export default function Search({ onOpen, onScan }) {
       <section className="mx-auto mt-8 max-w-5xl px-4">
         {offline && (
           <div className="mb-4 flex justify-center">
-            <Pill tone="amber">⚠ {t("liveDataDown")}</Pill>
+            <Pill tone="amber">{t("liveDataDown")}</Pill>
           </div>
         )}
 
@@ -243,7 +243,6 @@ export default function Search({ onOpen, onScan }) {
 
         {!loading && showNoResults && (
           <div className="fade-in mx-auto max-w-md rounded-2xl border border-dashed border-ink/20 bg-surface p-8 text-center dark:bg-surface">
-            <div className="text-4xl">🕵️</div>
             <h3 className="mt-2 font-bold text-ink">{t("noResults")}</h3>
             <p className="mt-1 text-sm text-ink/60">{t("noResultsSub")}</p>
           </div>

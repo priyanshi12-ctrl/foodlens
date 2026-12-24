@@ -9,11 +9,5 @@ createRoot(document.getElementById("root")).render(
   </StrictMode>,
 );
 
-// Installable offline app (PWA): register the service worker in production only.
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {
-      /* offline support is best-effort */
-    });
-  });
-}
+// Service worker registration is handled by vite-plugin-pwa (auto-injected),
+// which precaches the built JS/CSS so offline works after the first visit.

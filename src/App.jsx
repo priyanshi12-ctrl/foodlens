@@ -4,6 +4,8 @@ import { applyFont } from "./lib/fonts.js";
 import Search from "./components/Search.jsx";
 import ProductPage from "./components/ProductPage.jsx";
 import BarcodeModal from "./components/BarcodeModal.jsx";
+import ProfileDialog from "./components/ProfileDialog.jsx";
+import { loadProfile, saveProfile, profileActive } from "./lib/profile.js";
 
 function parseHash() {
   const m = window.location.hash.match(/^#\/product\/(.+)$/);
@@ -33,6 +35,12 @@ export default function App() {
   const [scanOpen, setScanOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const pickedRef = useRef({});
+  const [profile, setProfile] = useState(loadProfile);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  useEffect(() => {
+    saveProfile(profile);
+  }, [profile]);
 
   useEffect(() => {
     try {
@@ -135,7 +143,7 @@ export default function App() {
               className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink"
             >
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-base text-white">
-                🔍
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" /></svg>
               </span>
               <span>
                 Food<span className="text-brand">Lens</span>
@@ -151,7 +159,35 @@ export default function App() {
                 }
                 title={dark ? "Light mode" : "Dark mode"}
               >
-                {dark ? "☀️" : "🌙"}
+                {dark ? (<svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5" /></svg>) : (<svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z" /></svg>)}
+              </button>
+              <button
+                type="button"
+                onClick={() => setProfileOpen(true)}
+                aria-label={translate(lang, "profileBtn")}
+                title={translate(lang, "profileBtn")}
+                className={`relative flex h-9 w-9 items-center justify-center rounded-full border border-ink/20 bg-surface transition hover:border-brand dark:bg-surface ${
+                  profileActive(profile) ? "text-brand" : "text-ink/60"
+                }`}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  className="h-4 w-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 20a8 8 0 0 1 16 0" />
+                </svg>
+                {profileActive(profile) && (
+                  <span
+                    className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
               <div className="relative">
                 <button
@@ -160,9 +196,9 @@ export default function App() {
                   aria-label="Language"
                   aria-haspopup="menu"
                   aria-expanded={langOpen}
-                  className="flex items-center gap-1.5 rounded-full border border-ink/20 bg-surface px-3.5 py-1.5 text-xs font-bold text-stone-700 transition hover:border-brand hover:text-brand dark:bg-surface dark:text-stone-200 dark:hover:border-brand dark:hover:text-brand"
+                  className="flex items-center gap-1.5 rounded-full border border-ink/20 bg-surface px-3.5 py-1.5 text-xs font-bold text-ink/80 transition hover:border-brand hover:text-brand dark:bg-surface dark:hover:border-brand dark:hover:text-brand"
                 >
-                  🌐 {LANGS.find((l) => l.code === lang)?.native || "English"}
+                  {LANGS.find((l) => l.code === lang)?.native || "English"}
                   <span className="text-[13px] opacity-60" aria-hidden="true">
                     ▼
                   </span>
@@ -182,7 +218,7 @@ export default function App() {
                           setLang(l.code);
                           setLangOpen(false);
                         }}
-                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold text-stone-700 transition hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-800"
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold text-ink/80 transition hover:bg-ink/5"
                       >
                         <span>{l.native}</span>
                         {lang === l.code && (
@@ -207,6 +243,7 @@ export default function App() {
               code={productCode}
               initialProduct={pickedRef.current[productCode]}
               onBack={goHome}
+              profile={profile}
             />
           ) : (
             <Search onOpen={openProduct} onScan={() => setScanOpen(true)} />
@@ -218,12 +255,12 @@ export default function App() {
           <div className="mx-auto max-w-5xl space-y-1.5 px-4 pb-24 pt-7 text-center text-xs text-ink/50 md:pb-7">
             <p>{translate(lang, "disclaimer")}</p>
             <p>
-              🌿 {translate(lang, "dataBy")} ·{" "}
+              {translate(lang, "dataBy")} ·{" "}
               <a
                 href="https://world.openfoodfacts.org"
                 target="_blank"
                 rel="noreferrer"
-                className="underline transition hover:text-stone-600 dark:hover:text-stone-300"
+                className="underline transition hover:text-ink/80"
               >
                 Open Food Facts
               </a>
@@ -259,6 +296,13 @@ export default function App() {
           <BarcodeModal
             onClose={() => setScanOpen(false)}
             onFound={scanFound}
+          />
+        )}
+        {profileOpen && (
+          <ProfileDialog
+            profile={profile}
+            setProfile={setProfile}
+            onClose={() => setProfileOpen(false)}
           />
         )}
       </div>

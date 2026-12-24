@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { analyze, levelColor } from "../lib/score.js";
+import { analyze, levelColor, SOURCES } from "../lib/score.js";
 import { fetchByBarcode, imageUrl, productUrl, isIndian } from "../lib/off.js";
 import { getSeed } from "../data/fallback.js";
 import { getSwaps } from "../data/swaps.js";
@@ -8,6 +8,7 @@ import { useLang, speechLocale } from "../lib/i18n.js";
 import { GradeBadge, Pill, ScoreRing, Section, Spinner } from "./ui.jsx";
 import { speak, ttsSupported, verdictLine } from "../lib/voice.js";
 import Compare from "./Compare.jsx";
+import ManualEntry from "./ManualEntry.jsx";
 
 const RISK_TONE = {
   ok: "green",
@@ -103,7 +104,16 @@ function nutriTone(g) {
 const fmt = (v) =>
   Number.isInteger(v) ? String(v) : String(Math.round(v * 10) / 10);
 
-export default function ProductPage({ code, initialProduct, onBack }) {
+const ALG_KEY = {
+  milk: "algMilk",
+  nuts: "algNuts",
+  egg: "algEgg",
+  gluten: "algGluten",
+  peanut: "algPeanut",
+  soy: "algSoy",
+};
+
+export default function ProductPage({ code, initialProduct, onBack, profile = null }) {
   const { t, lang } = useLang();
   const [product, setProduct] = useState(initialProduct || null);
   const [status, setStatus] = useState(initialProduct ? "ready" : "loading");
@@ -179,25 +189,28 @@ export default function ProductPage({ code, initialProduct, onBack }) {
 
   if (status === "notfound" || !product) {
     return (
-      <div className="fade-in mx-auto mt-12 max-w-md rounded-2xl border border-ink/10 bg-surface p-8 text-center dark:bg-surface">
-        <div className="text-4xl">🔍</div>
-        <h1 className="mt-2 text-xl font-bold dark:text-stone-100">
-          {t("notFound")}
-        </h1>
-        <p className="mt-1 text-sm text-ink/60">{t("notFoundSub")}</p>
-        <p className="mt-3 font-mono text-xs text-ink/50">{code}</p>
+      <div className="fade-in mx-auto mt-12 max-w-md rounded-2xl border border-ink/10 bg-surface p-6">
+        <h1 className="text-[20px] font-bold">{t("manualTitle")}</h1>
+        <p className="mt-1 text-[13px] text-ink/60">{t("manualSub")}</p>
+        <ManualEntry
+          code={code}
+          onDone={(p) => {
+            setProduct(p);
+            setStatus("ready");
+          }}
+        />
         <button
           type="button"
           onClick={onBack}
-          className="mt-5 rounded-full bg-brand px-6 py-2.5 font-bold text-white transition hover:bg-brand/90"
+          className="mt-5 w-full rounded-full border border-ink/20 py-2.5 text-[16px] font-bold text-ink/70 transition hover:border-brand hover:text-brand"
         >
-          {t("back")}
+          ← {t("back")}
         </button>
       </div>
     );
   }
 
-  const a = analyze(product);
+  const a = analyze(product, profile);
   const color = levelColor(a.level);
   const img = imageUrl(product);
   const swaps = getSwaps(product, lang);
@@ -247,7 +260,7 @@ export default function ProductPage({ code, initialProduct, onBack }) {
       <button
         type="button"
         onClick={onBack}
-        className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-surface px-4 py-1.5 text-sm font-bold text-stone-600 transition hover:border-ink/20 hover:text-stone-900 dark:bg-surface dark:text-stone-300 dark:hover:border-stone-600 dark:hover:text-stone-100"
+        className="mb-4 inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-surface px-4 py-1.5 text-sm font-bold text-ink/80 transition hover:border-ink/20 hover:text-ink/80 dark:bg-surface"
       >
         ← {t("back")}
       </button>
@@ -267,11 +280,14 @@ export default function ProductPage({ code, initialProduct, onBack }) {
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-1.5">
-            {product._seed && (
-              <Pill tone="amber">📊 {t("curatedEstimate")}</Pill>
+            {product._manual && (
+              <Pill tone="amber">{t("manualPill")}</Pill>
             )}
-            {a.partial && <Pill tone="amber">⚠ {t("partialData")}</Pill>}
-            {isIndian(product) && <Pill tone="white">🇮🇳 {t("india")}</Pill>}
+            {product._seed && (
+              <Pill tone="amber">{t("curatedEstimate")}</Pill>
+            )}
+            {a.partial && <Pill tone="amber">{t("partialData")}</Pill>}
+            {isIndian(product) && <Pill tone="white">{t("india")}</Pill>}
             {nutriGrade && (
               <Pill tone={nutriTone(nutriGrade)}>
                 {t("nutri")}: {nutriGrade}
@@ -322,9 +338,9 @@ export default function ProductPage({ code, initialProduct, onBack }) {
                   }
                   aria-label={t("speakBtn")}
                   title={t("speakBtn")}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-surface text-sm text-stone-500 transition hover:border-ink/20 hover:text-stone-700 dark:text-stone-300 dark:hover:text-stone-100"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-surface text-sm text-ink/60 transition hover:border-ink/20 hover:text-ink/80"
                 >
-                  🔊
+                  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6" /></svg>
                 </button>
               )}
             </div>
@@ -343,6 +359,27 @@ export default function ProductPage({ code, initialProduct, onBack }) {
             </p>
           </div>
         </div>
+        {a.avoid && (
+          <div className="mx-5 mb-3 rounded-xl border border-limit/40 bg-limit/10 px-4 py-3 text-[16px] font-bold text-limit">
+            {t("profAvoid").replace("{a}", t(ALG_KEY[a.avoidAllergen] || "algMilk"))}
+          </div>
+        )}
+        {a.profileNotes.length > 0 && (
+          <div className="mx-5 mb-3 rounded-xl border border-caution/40 bg-caution/5 p-3">
+            <p className="text-[13px] font-bold text-caution">{t("profileTitle")}</p>
+            <ul className="mt-1 space-y-0.5">
+              {a.profileNotes.map((n) => (
+                <li
+                  key={n.key}
+                  className="flex items-center justify-between gap-2 text-[13px] text-ink/70"
+                >
+                  <span>{t(n.key)}</span>
+                  <span className="font-bold text-caution">{n.amount}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {!a.insufficient && (
           <div className="px-5 pb-4 pt-3">
             {a.flags.length > 0 && (
@@ -361,7 +398,7 @@ export default function ProductPage({ code, initialProduct, onBack }) {
                         : "amber"
                     }
                   >
-                    ⚠ {t(`flag_${f}`)}
+                    {t(`flag_${f}`)}
                   </Pill>
                 ))}
               </div>
@@ -369,8 +406,8 @@ export default function ProductPage({ code, initialProduct, onBack }) {
 
             {/* Score breakdown — full transparency */}
             {a.breakdown.length > 0 && (
-              <details className="mt-3 rounded-xl border border-ink/10 bg-stone-50 px-3 py-2 /60">
-                <summary className="cursor-pointer list-none select-none text-xs font-bold text-stone-600 [&::-webkit-details-marker]:hidden dark:text-stone-300">
+              <details className="mt-3 rounded-xl border border-ink/10 bg-ink/5 px-3 py-2">
+                <summary className="cursor-pointer list-none select-none text-xs font-bold text-ink/80 [&::-webkit-details-marker]:hidden">
                   ▸ {t("bd_title")}
                 </summary>
                 <ul className="mt-2 space-y-1">
@@ -448,13 +485,23 @@ export default function ProductPage({ code, initialProduct, onBack }) {
               key={i}
               className="rounded-xl border border-good/20 bg-good/5 p-4 dark:border-good/30 dark:bg-good/10"
             >
-              <div className="text-3xl">{s.emoji}</div>
               <p className="mt-1.5 text-sm font-bold text-ink">
                 {lang === "hi" ? s.name_hi : s.name_en}
               </p>
               <p className="mt-0.5 text-xs leading-relaxed text-ink/60">
                 {lang === "hi" ? s.why_hi : s.why_en}
               </p>
+              {s.better && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.location.hash = `#/product/${s.better.code}`;
+                  }}
+                  className="mt-2 block text-[13px] font-bold text-brand transition hover:underline"
+                >
+                  {t("tryInstead")}: {s.better.name} →
+                </button>
+              )}
             </div>
           ))}
         </div>
@@ -514,12 +561,35 @@ export default function ProductPage({ code, initialProduct, onBack }) {
             href={productUrl(product.code)}
             target="_blank"
             rel="noreferrer"
-            className="underline transition hover:text-stone-600 dark:hover:text-stone-300"
+            className="underline transition hover:text-ink/80"
           >
             {t("viewOnOff")}
           </a>
         </p>
         <p>{t("dataBy")}</p>
+        {product.last_modified_t && (
+          <p>
+            {t("dataUpdated").replace(
+              "{d}",
+              new Date(product.last_modified_t * 1000).toISOString().slice(0, 10),
+            )}
+          </p>
+        )}
+        <p className="mx-auto max-w-xl">
+          {SOURCES.map((s, i) => (
+            <span key={s.url}>
+              {i > 0 && " · "}
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noreferrer"
+                className="underline transition hover:text-ink/80"
+              >
+                {s.label}
+              </a>
+            </span>
+          ))}
+        </p>
         <p>{t("disclaimer")}</p>
       </div>
     </div>

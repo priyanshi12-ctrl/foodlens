@@ -23,13 +23,48 @@ function levelOf(grade) {
   return "bad";
 }
 
+// ── Household profile: allergens + condition-aware penalties (local only) ──
+const ALLERGEN_TAGS = {
+  milk: ["en:milk"],
+  nuts: ["en:nuts", "en:tree-nuts"],
+  egg: ["en:eggs"],
+  gluten: ["en:gluten", "en:wheat", "en:barley", "en:rye"],
+  peanut: ["en:peanuts"],
+  soy: ["en:soybeans", "en:soy"],
+};
+const ALLERGEN_WORDS = {
+  milk: /\b(milk|casein|whey|curd|paneer|cheese|cream|buttermilk|khoya)\b/i,
+  nuts: /\b(almond|cashew|walnut|hazelnut|pistachio|pecan|macadamia|badam|kaju)\b/i,
+  egg: /\b(egg|albumin|ovalbumin|anda)\b/i,
+  gluten: /\b(gluten|wheat|atta|barley|rye|maida)\b/i,
+  peanut: /\b(peanut|groundnut|moongphali)\b/i,
+  soy: /\b(soy|soya|tofu)\b/i,
+};
+
+/** Return the first selected allergen present in the product, or null. */
+function matchAllergen(product, list) {
+  const tags = ((product && product.allergens_tags) || []).map((s) =>
+    String(s).toLowerCase(),
+  );
+  const text = `${(product && product.ingredients_text) || ""} ${(
+    (product && product.ingredients_tags) || []
+  ).join(" ")}`;
+  for (const a of list) {
+    if ((ALLERGEN_TAGS[a] || []).some((t) => tags.includes(t))) return a;
+    if (ALLERGEN_WORDS[a] && ALLERGEN_WORDS[a].test(text)) return a;
+  }
+  return null;
+}
+
 /**
  * Core scoring engine.
  * Points start at 100; sugar, saturated fat, salt, total fat, additives and
  * ultra-processing pull points down; a little fibre pushes back up.
  * Every adjustment is recorded in `breakdown` for the "Why this score?" panel.
+ * `profile` (optional, local) adds household-specific penalties and allergen
+ * avoidance — every profile adjustment is reported in `profileNotes`.
  */
-export function analyze(product) {
+export function analyze(product, profile = null) {
   const n = (product && product.nutriments) || {};
   const nutrients = {
     kcal: num(n["energy-kcal_100g"]),
@@ -113,6 +148,18 @@ export function analyze(product) {
       });
       flags.push("liquidSugar");
     }
+    // Heavy sugar for a drink (≥8 g/100 ml): WHO advises limiting free-sugar
+    // drinks, and Nutri-Score grades beverages on a separate harsher scale —
+    // a cola must never read better than the biscuit next to it.
+    if (isDrink && s > 8) {
+      score -= 35;
+      breakdown.push({
+        labelKey: "flag_heavySugar",
+        amount: -35,
+        note: `${s} g/100 ml`,
+      });
+      flags.push("heavySugar");
+    }
   }
 
   // Saturated fat
@@ -191,6 +238,44 @@ export function analyze(product) {
     flags.push("ultra");
   }
 
+  // Household profile layer — safety first: allergen avoidance applies even
+  // when nutrition data is incomplete; the rest needs core data.
+  const profileNotes = [];
+  let avoid = false;
+  let avoidAllergen = null;
+  if (profile) {
+    const sel = profile.allergens || [];
+    if (sel.length) {
+      const hit = matchAllergen(product, sel);
+      if (hit) {
+        avoid = true;
+        avoidAllergen = hit;
+      }
+    }
+    if (!avoid && hasCore) {
+      if (profile.diabetes && nutrients.sugars !== null && nutrients.sugars > 5) {
+        const pen = -Math.min(15, Math.round(nutrients.sugars * 0.6));
+        score += pen;
+        profileNotes.push({ key: "profNoteDiabetes", amount: pen });
+      }
+      if (profile.bp && nutrients.salt !== null && nutrients.salt > 0.3) {
+        const pen = -Math.min(15, Math.round(nutrients.salt * 8));
+        score += pen;
+        profileNotes.push({ key: "profNoteBp", amount: pen });
+      }
+      if (profile.child) {
+        if (nutrients.sugars !== null && nutrients.sugars > 5) {
+          score -= 10;
+          profileNotes.push({ key: "profNoteChildSugar", amount: -10 });
+        }
+        if (cautionCount + highCount > 0) {
+          score -= 5;
+          profileNotes.push({ key: "profNoteChildAdd", amount: -5 });
+        }
+      }
+    }
+  }
+
   if (!hasCore) {
     return {
       insufficient: true,
@@ -205,26 +290,33 @@ export function analyze(product) {
       breakdown: [],
       isDrink,
       nova,
+      profileNotes,
+      avoid,
+      avoidAllergen,
     };
   }
 
   const raw = score;
   score = clamp(Math.round(score), 0, 100);
-  const grade = gradeOf(score);
+  // An allergen hit under the allergy profile always reads "Avoid".
+  const grade = avoid ? "F" : gradeOf(score);
   return {
     insufficient: false,
     partial: missingCore.length > 0,
     missingCore,
-    score,
+    score: avoid ? Math.min(score, 34) : score,
     raw,
     grade,
-    level: levelOf(grade),
+    level: avoid ? "bad" : levelOf(grade),
     nutrients,
     additives,
     flags: [...new Set(flags)],
     breakdown,
     isDrink,
     nova,
+    profileNotes,
+    avoid,
+    avoidAllergen,
   };
 }
 
@@ -256,3 +348,23 @@ export function levelColor(level) {
     }[level] || "#a8a29e"
   );
 }
+
+/** Public sources for the thresholds and risk tiers used above. */
+export const SOURCES = [
+  {
+    label: "WHO: free sugars <10% of energy (2015)",
+    url: "https://www.who.int/publications/i/item/9789241549028",
+  },
+  {
+    label: "WHO: sodium reduction (<2 g/day)",
+    url: "https://www.who.int/news-room/fact-sheets/detail/sodium-reduction",
+  },
+  {
+    label: "FSSAI: food additive regulations",
+    url: "https://www.fssai.gov.in/",
+  },
+  {
+    label: "Nutri-Score (Santé publique France)",
+    url: "https://www.santepubliquefrance.fr/en/nutri-score",
+  },
+];

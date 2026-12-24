@@ -17,6 +17,7 @@ const FIELDS = [
   "nutriments",
   "serving_size",
   "product_quantity",
+  "last_modified_t",
 ].join(",");
 
 async function getJSON(url, signal, retries = 1) {
