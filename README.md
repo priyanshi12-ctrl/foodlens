@@ -6,11 +6,11 @@ Search any Indian packaged food or scan its barcode — and get an honest health
 
 > **One-line pitch:** Point your camera at any Indian packaged food or type in the barcode number and know whether it deserves a spot in your home.
 
-> ✅ **21 automated e2e checks** (Playwright) · 🎤 voice search & read-aloud verdicts · 🌏 **12 Indian languages** · 🇮🇳 Indian products ranked first · 🌗 light & dark · no login, no keys
+>  **21 automated e2e checks** (Playwright) · 🎤 voice search & read-aloud verdicts · 🌏 **12 Indian languages** · 🇮🇳 Indian products ranked first · 🌗 light & dark · no login, no keys
 
 ---
 
-## 🚨 The problem
+##  The problem
 
 Packaged food labels are written for regulators, not people.
 
@@ -21,42 +21,42 @@ Packaged food labels are written for regulators, not people.
 
 **Result:** people over-buy sugary, salty, ultra-processed food simply because the label doesn't speak their language — literally.
 
-## ✅ The solution
+##  The solution
 
 FoodLens is a web app that answers one question in under five seconds: **should this go in my cart?**
 
 | Feature | What it does |
 |---|---|
-| 🔍 **Search** | Live search across millions of open food products (Open Food Facts) — **Indian products ranked first**, so "Maggi" shows Maggi India, not Maggi France |
-| 🎤 **Voice search** | Tap the mic and just say “Parle-G” — live transcript → results, and the **verdict read aloud** (Web Speech API, browser-native, no keys) |
-| 📷 **Barcode scan** | Point your phone camera at the pack (BarcodeDetector API) — ZXing fallback on iPhone/Firefox, manual entry everywhere else |
-| 🎯 **FoodLens score** | Transparent 0–100 score → letter grade (A–F) with a plain-language verdict and flagged issues |
-| 🧾 **Why this score?** | Expandable per-product breakdown: every penalty and bonus that shaped the score, with the exact numbers |
-| 📊 **Nutrient panel** | Label-style bars for sugar, sat fat and salt with High / Medium / Low labels — plus “about N teaspoons of sugar per 100 g” |
-| ⚔️ **Compare** | Face-off any two products — grade, nutrients and risk-additive count, winner highlighted per row |
-| 🧪 **Additives, decoded** | 84 INS/E-number entries with what each one does, risk tier (Common / Caution / Limit), in English **and** Hindi — including "not vegetarian" warnings (E120) |
-| 🔄 **Healthier swaps** | Same craving, better option: biscuits → roasted chana & makhana, cola → chaas, instant noodles → poha — word-boundary matched, shown in all 12 languages |
-| 📲 **Installable PWA** | Add FoodLens to your home screen; the app shell caches on first visit and keeps working offline |
-| 🌏 **12 languages** | Full UI in English, हिंदी, বাংলা, मराठी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ & অসমীয়া — verdicts and flags in every language |
-| 🌙 **Dark mode** | Follows system preference, toggleable, remembered |
-| 🛡️ **Offline fallback** | If the live API is unreachable, a curated dataset of 18 popular Indian products keeps the demo working (labelled as curated estimates) |
-| 🔗 **Shareable** | Deep links like `#/product/8901719134845` open straight to a product |
+|  **Search** | Live search across millions of open food products (Open Food Facts) — **Indian products ranked first**, so "Maggi" shows Maggi India, not Maggi France |
+|  **Voice search** | Tap the mic and just say “Parle-G” — live transcript → results, and the **verdict read aloud** (Web Speech API, browser-native, no keys) |
+|  **Barcode scan** | Point your phone camera at the pack (BarcodeDetector API) — ZXing fallback on iPhone/Firefox, manual entry everywhere else |
+|  **FoodLens score** | Transparent 0–100 score → letter grade (A–F) with a plain-language verdict and flagged issues |
+|  **Why this score?** | Expandable per-product breakdown: every penalty and bonus that shaped the score, with the exact numbers |
+|  **Nutrient panel** | Label-style bars for sugar, sat fat and salt with High / Medium / Low labels — plus “about N teaspoons of sugar per 100 g” |
+|  **Compare** | Face-off any two products — grade, nutrients and risk-additive count, winner highlighted per row |
+|  **Additives, decoded** | 84 INS/E-number entries with what each one does, risk tier (Common / Caution / Limit), in English **and** Hindi — including "not vegetarian" warnings (E120) |
+|  **Healthier swaps** | Same craving, better option: biscuits → roasted chana & makhana, cola → chaas, instant noodles → poha — word-boundary matched, shown in all 12 languages |
+|  **Installable PWA** | Add FoodLens to your home screen; the app shell caches on first visit and keeps working offline |
+|  **12 languages** | Full UI in English, हिंदी, বাংলা, मराठी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ & অসমীয়া — verdicts and flags in every language |
+|  **Dark mode** | Follows system preference, toggleable, remembered |
+|  **Offline fallback** | If the live API is unreachable, a curated dataset of 18 popular Indian products keeps the demo working (labelled as curated estimates) |
+|  **Shareable** | Deep links like `#/product/8901719134845` open straight to a product |
 
-## 🌐 Live demo
+##  Live demo
 
 **Link:** https://foodlens-tawny.vercel.app/
 
-## 📦 Repository
+##  Repository
 
 **Repo:** https://github.com/priyanshi12-ctrl/foodlens
 
-## 📸 Screenshots
+##  Screenshots
 
 | Home | Product verdict | Compare | Dark mode |
 |:---:|:---:|:---:|:---:|
 | ![FoodLens home](docs/screenshot-home.png) | ![Parle-G verdict](docs/screenshot-product.png) | ![Compare](docs/screenshot-compare.png) | ![Dark mode](docs/screenshot-dark.png) |
 
-## 🛠️ How to run
+##  How to run
 
 ```bash
 git clone <your-repo-url>
@@ -82,7 +82,7 @@ python3 smoke_test.py    # end-to-end smoke test (Playwright + headless Chromium
 
 The suite covers: page load, live search (Enter-to-submit), **voice mic**, **Indian-first ranking**, verdict/**score ring**/additives/swaps rendering, Nutri-Score & India pills, **score breakdown**, **product comparison** (expanding the collapsed panel first), **12-language menu**, dark mode, Hindi switch, and JS-error collection — **21 checks, all green**. External API hiccups are reported as warnings (the app falls back to its curated dataset automatically). The scoring engine additionally has **10 unit tests** (`npm test`) covering sugar tiers, drink-tag exact matching, partial-data labelling, grade boundaries, the additive cap and the breakdown arithmetic.
 
-## 🧱 Tech stack
+##  Tech stack
 
 - **React 19** + **Vite 6** — fast dev, static build
 - **Tailwind CSS v4** — design system incl. custom `dark` variant, paper/surface/ink/brand tokens
@@ -93,7 +93,7 @@ The suite covers: page load, live search (Enter-to-submit), **voice mic**, **Ind
 - **Web Speech API** — voice search and read-aloud verdicts (browser-native, no keys)
 - Deployed as a fully static site (any static host works)
 
-## 🧮 How the score works
+##  How the score works
 
 Trust requires transparency. The FoodLens score starts at **100** and is adjusted per 100 g:
 
@@ -110,7 +110,7 @@ Trust requires transparency. The FoodLens score starts at **100** and is adjuste
 
 Score → grade: **A ≥80 · B ≥65 · C ≥50 · D ≥35 · F <35**. When the database lacks core nutrition data, the app honestly says *"Not enough data"* instead of guessing. Every product page shows the exact arithmetic behind its score via **"Why this score?"** — we never fabricate a number we can't defend. Thresholds are inspired by the public [Nutri-Score](https://www.santepubliquefrance.fr/en/nutri-score) algorithm, with our own additive-risk layer on top.
 
-## 🗂️ Project structure
+##  Project structure
 
 ```
 foodlens/
@@ -134,7 +134,7 @@ foodlens/
 └── package.json
 ```
 
-## 📊 Data & sources
+##  Data & sources
 
 - **Nutrition & product data:** [Open Food Facts](https://world.openfoodfacts.org) (ODbL license) — a collaborative open database.
 - **Additive knowledge:** curated INS-code table in `src/data/additives.js` (contributions welcome).
@@ -147,11 +147,11 @@ foodlens/
 
 FoodLens is for **education only** and is not medical advice. Always check the physical pack for allergens, and consult a professional for dietary medical conditions.
 
-## 🙏 Acknowledgments
+##  Acknowledgments
 
 - [Open Food Facts](https://world.openfoodfacts.org) and its thousands of volunteers — without them this project wouldn't exist.
 - Built as an original project for the JioCoder hackathon.
 
-## 📄 License
+##  License
 
 MIT
