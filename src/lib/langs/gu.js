@@ -145,4 +145,5 @@ export default {
   flag_heavySugar: "પીણામાં વધુ ખાંડ",
   tryInstead: "આના બદલે આને સ્કેન કરો",
   dataUpdated: "ડેટા અપડેટ: {d}",
+  allergensUnknown: "એલર્જન અજ્ઞાત — આ પેકમાં ઘટક અથવા એલર્જન ડેટા નથી. વિશ્વાસ કરતા પહેલાં પેક તપાસો.",
 };

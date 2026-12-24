@@ -364,6 +364,11 @@ export default function ProductPage({ code, initialProduct, onBack, profile = nu
             {t("profAvoid").replace("{a}", t(ALG_KEY[a.avoidAllergen] || "algMilk"))}
           </div>
         )}
+        {a.allergenUnknown && (
+          <div className="mx-5 mb-3 rounded-xl border border-caution/40 bg-caution/5 px-4 py-3 text-[13px] font-bold text-caution">
+            {t("allergensUnknown")}
+          </div>
+        )}
         {a.profileNotes.length > 0 && (
           <div className="mx-5 mb-3 rounded-xl border border-caution/40 bg-caution/5 p-3">
             <p className="text-[13px] font-bold text-caution">{t("profileTitle")}</p>

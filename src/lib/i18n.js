@@ -160,6 +160,7 @@ export const STRINGS = {
     flag_heavySugar: "Heavy sugar for a drink",
     tryInstead: "Scan this instead",
     dataUpdated: "Data updated: {d}",
+    allergensUnknown: "Allergens unknown — this pack declares no ingredient or allergen data. Check the physical pack before trusting it.",
   },
   hi: {
     tagline: "जानिए आपके खाने में वास्तव में क्या है",
@@ -308,6 +309,7 @@ export const STRINGS = {
     flag_heavySugar: "पेय में बहुत अधिक चीनी",
     tryInstead: "इसके बजाय यह स्कैन करें",
     dataUpdated: "डेटा अपडेट: {d}",
+    allergensUnknown: "एलर्जेन अज्ञात — इस पैक में सामग्री या एलर्जेन डेटा नहीं है। भरोसा करने से पहले भौतिक पैक जाँचें।",
   },
   bn,
   mr,

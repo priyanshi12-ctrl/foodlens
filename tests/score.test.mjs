@@ -182,6 +182,21 @@ test('sugary drink: a cola is graded D, never better than the biscuit', () => {
   assert.ok(cola.flags.includes('heavySugar'))
 })
 
+test('profile: no allergen data → allergenUnknown (silence is not safe)', () => {
+  const none = { diabetes: false, bp: false, child: false, allergens: ['milk'] }
+  // no ingredients_text, no allergens_tags → unknown must be flagged
+  const bare = analyze(P({ ...CORE_OK }), none)
+  assert.equal(bare.allergenUnknown, true)
+  // ingredients present (scanned, no hit) → not unknown
+  const labelled = analyze(P({ ...CORE_OK }, { ingredients_text: 'Wheat flour, sugar' }), none)
+  assert.equal(labelled.allergenUnknown, false)
+  // declared allergen tags present → not unknown (and milk hit → avoid)
+  const tagged = analyze(P({ ...CORE_OK }, { allergens_tags: ['en:milk'] }), none)
+  assert.equal(tagged.allergenUnknown, false)
+  // no profile selected → flag never appears
+  assert.equal(analyze(P({ ...CORE_OK }), null).allergenUnknown, false)
+})
+
 test('sourcelist: WHO/FSSAI references are published', async () => {
   const { SOURCES } = await import('../src/lib/score.js')
   assert.ok(SOURCES.length >= 3)

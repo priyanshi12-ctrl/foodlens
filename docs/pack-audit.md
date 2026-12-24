@@ -1,5 +1,7 @@
 #30-pack audit — real Indian packs
 
+> **Method note (read before quoting "30/30"):** these barcodes were sourced *from Open Food Facts search itself*, so this run proves the **pipeline** — fetch → score → grade with 0 engine errors — **not database coverage**. Coverage against barcodes sourced outside OFF is measured separately in [`coverage.md`](coverage.md) (7/9 found,6/9 scorable). And "found/scored" does **not** mean the values match the physical label — verify packs by hand with [`pack-verify.csv`](pack-verify.csv).
+
 Run: 2026-12-24 09:40 UTC · Source: Open Food Facts (live API)
 
 - **Packs tested:** 30

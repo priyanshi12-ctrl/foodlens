@@ -243,9 +243,20 @@ export function analyze(product, profile = null) {
   const profileNotes = [];
   let avoid = false;
   let avoidAllergen = null;
+  let allergenUnknown = false;
   if (profile) {
     const sel = profile.allergens || [];
     if (sel.length) {
+      // Silence is not safety: if the pack declares no ingredient or allergen
+      // data at all, say so instead of letting an empty result read as "safe".
+      const hasAllergenData =
+        ((product && product.allergens_tags) || []).length > 0 ||
+        Boolean(
+          product &&
+            product.ingredients_text &&
+            String(product.ingredients_text).trim(),
+        );
+      if (!hasAllergenData) allergenUnknown = true;
       const hit = matchAllergen(product, sel);
       if (hit) {
         avoid = true;
@@ -293,6 +304,7 @@ export function analyze(product, profile = null) {
       profileNotes,
       avoid,
       avoidAllergen,
+      allergenUnknown,
     };
   }
 
@@ -317,6 +329,7 @@ export function analyze(product, profile = null) {
     profileNotes,
     avoid,
     avoidAllergen,
+    allergenUnknown,
   };
 }
 
