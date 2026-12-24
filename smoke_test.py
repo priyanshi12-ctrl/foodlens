@@ -53,6 +53,8 @@ with sync_playwright() as p:
     cards = page.locator("button.group")
     n = cards.count()
     check(f"search results appear ({n} cards)", n > 0)
+    mic = page.locator('button[aria-label*="Voice search"]').count()
+    check("voice mic button in search bar", mic > 0)
 
     #3 Indian-first ranking (Maggi historically returned French products first)
     page.fill('input[type="text"]', "Maggi")
@@ -85,6 +87,10 @@ with sync_playwright() as p:
         check("swaps section renders", "Healthier swaps" in body)
         check("no unknown additive codes", "Not in our guide yet" not in body)
         check("logo renders as FoodLens", "FoodLens" in page.locator("header").inner_text())
+        ring = page.locator('svg[aria-label^="Score"]').count()
+        check("animated score ring renders", ring > 0)
+        speak_btn = page.locator('button[aria-label="Hear the verdict"]').count()
+        check("speak-verdict button renders", speak_btn > 0)
         if "curated estimate" in body.lower():
             print("NOTE - Nutri-Score pill skipped (seed fallback: live API throttled)")
         else:
@@ -143,8 +149,13 @@ with sync_playwright() as p:
     check("dark mode toggles on", is_dark)
     page.screenshot(path=f"{SHOTS}/screenshot-dark.png", full_page=True)
 
-    #8 Hindi toggle
-    page.click('button[aria-label="Toggle language"]')
+    #8 Language dropdown → Hindi (12 languages offered)
+    page.click('button[aria-label="Language"]')
+    page.wait_for_timeout(300)
+    menu = page.locator('[role="menu"]')
+    opts = menu.locator('[role="menuitemradio"]').count()
+    check(f"language menu offers {opts} languages", opts >= 12)
+    menu.locator('button:has-text("हिंदी")').first.click()
     page.wait_for_timeout(400)
     body = page.locator("body").inner_text()
     check("Hindi UI renders", "आज़माएँ" in body or "वास्तव में" in body)

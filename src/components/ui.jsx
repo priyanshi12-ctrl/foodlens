@@ -1,4 +1,114 @@
+import { useEffect, useState } from 'react'
 import { GRADE_COLORS } from '../lib/score.js'
+
+// Animated count-up for score displays (respects reduced-motion).
+export function useCountUp(target, duration = 1100) {
+  const [value, setValue] = useState(0)
+  useEffect(() => {
+    if (target == null) return
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduced) {
+      setValue(target)
+      return
+    }
+    let raf
+    let start
+    const step = (ts) => {
+      if (!start) start = ts
+      const p = Math.min((ts - start) / duration, 1)
+      const eased = 1 - Math.pow(1 - p, 3)
+      setValue(Math.round(target * eased))
+      if (p < 1) raf = requestAnimationFrame(step)
+    }
+    raf = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(raf)
+  }, [target, duration])
+  return value
+}
+
+// Circular score ring that fills to the score on mount (soft, palette-matched).
+export function ScoreRing({ score, color, size = 112 }) {
+  const [armed, setArmed] = useState(false)
+  const shown = useCountUp(score, 1100)
+  const reduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  useEffect(() => {
+    if (reduced) {
+      setArmed(true)
+      return
+    }
+    const id = requestAnimationFrame(() => setArmed(true))
+    return () => cancelAnimationFrame(id)
+  }, [reduced])
+
+  const r = size / 2 - 9
+  const c = 2 * Math.PI * r
+  const pct = Math.max(0, Math.min(100, score)) / 100
+  const offset = c * (1 - (armed ? pct : 0))
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox={`0 0 ${size} ${size}`}
+      className="shrink-0"
+      role="img"
+      aria-label={`Score ${score} of 100`}
+    >
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        strokeWidth="9"
+        className="text-stone-200 dark:text-stone-700"
+        stroke="currentColor"
+      />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke={color}
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={offset}
+        style={{
+          transition: reduced ? 'none' : 'stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)',
+          transform: 'rotate(-90deg)',
+          transformOrigin: '50% 50%',
+        }}
+      />
+      <text
+        x="50%"
+        y="46%"
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fontSize={size * 0.28}
+        fontWeight="900"
+        fill={color}
+      >
+        {shown}
+      </text>
+      <text
+        x="50%"
+        y="70%"
+        textAnchor="middle"
+        fontSize={size * 0.1}
+        fontWeight="700"
+        className="text-stone-400 dark:text-stone-500"
+        fill="currentColor"
+      >
+        /100
+      </text>
+    </svg>
+  )
+}
 
 export function GradeBadge({ grade, size = 'md' }) {
   const sizes = {

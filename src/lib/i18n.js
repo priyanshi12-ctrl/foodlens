@@ -1,4 +1,14 @@
 import { createContext, useContext } from 'react'
+import bn from './langs/bn.js'
+import mr from './langs/mr.js'
+import te from './langs/te.js'
+import ta from './langs/ta.js'
+import kn from './langs/kn.js'
+import ml from './langs/ml.js'
+import gu from './langs/gu.js'
+import pa from './langs/pa.js'
+import or from './langs/or.js'
+import as from './langs/as.js'
 
 export const STRINGS = {
   en: {
@@ -102,6 +112,10 @@ export const STRINGS = {
     cmp_additives: 'Risk additives',
     cmp_pick: 'Search above to pick an opponent.',
     emptySearch: 'Start typing to search millions of open food products.',
+    vsStart: 'Voice search — tap and say a product name',
+    vsStop: 'Stop voice search',
+    vsListening: 'Listening… just say “Parle-G”',
+    speakBtn: 'Hear the verdict',
   },
   hi: {
     tagline: 'जानिए आपके खाने में वास्तव में क्या है',
@@ -203,7 +217,42 @@ export const STRINGS = {
     cmp_additives: 'जोखिम वाले अतिरिक्त',
     cmp_pick: 'मुकाबले के लिए ऊपर से उत्पाद चुनें।',
     emptySearch: 'लाखों खुले फ़ूड उत्पाद खोजने के लिए टाइप करना शुरू करें।',
+    vsStart: 'वॉइस खोज — टैप करें और उत्पाद का नाम बोलें',
+    vsStop: 'वॉइस खोज बंद करें',
+    vsListening: 'सुन रहे हैं… बस “Parle-G” बोलें',
+    speakBtn: 'राय सुनें',
   },
+  bn,
+  mr,
+  te,
+  ta,
+  kn,
+  ml,
+  gu,
+  pa,
+  or,
+  as,
+}
+
+// Supported UI languages (native names for the switcher, BCP-47 for speech).
+export const LANGS = [
+  { code: 'en', native: 'English', speech: 'en-IN' },
+  { code: 'hi', native: 'हिंदी', speech: 'hi-IN' },
+  { code: 'bn', native: 'বাংলা', speech: 'bn-IN' },
+  { code: 'mr', native: 'मराठी', speech: 'mr-IN' },
+  { code: 'te', native: 'తెలుగు', speech: 'te-IN' },
+  { code: 'ta', native: 'தமிழ்', speech: 'ta-IN' },
+  { code: 'kn', native: 'ಕನ್ನಡ', speech: 'kn-IN' },
+  { code: 'ml', native: 'മലയാളം', speech: 'ml-IN' },
+  { code: 'gu', native: 'ગુજરાતી', speech: 'gu-IN' },
+  { code: 'pa', native: 'ਪੰਜਾਬੀ', speech: 'pa-IN' },
+  { code: 'or', native: 'ଓଡ଼ିଆ', speech: 'or-IN' },
+  { code: 'as', native: 'অসমীয়া', speech: 'as-IN' },
+]
+
+export function speechLocale(lang) {
+  const found = LANGS.find((l) => l.code === lang)
+  return found ? found.speech : 'en-IN'
 }
 
 export function t(lang, key) {

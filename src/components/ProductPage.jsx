@@ -4,8 +4,9 @@ import { fetchByBarcode, imageUrl, productUrl, isIndian } from '../lib/off.js'
 import { getSeed } from '../data/fallback.js'
 import { getSwaps } from '../data/swaps.js'
 import { RISK_ORDER } from '../data/additives.js'
-import { useLang } from '../lib/i18n.js'
-import { GradeBadge, Pill, Section, Spinner } from './ui.jsx'
+import { useLang, speechLocale } from '../lib/i18n.js'
+import { GradeBadge, Pill, ScoreRing, Section, Spinner } from './ui.jsx'
+import { speak, ttsSupported, verdictLine } from '../lib/voice.js'
 import Compare from './Compare.jsx'
 
 const RISK_TONE = { ok: 'green', caution: 'amber', high: 'red', unknown: 'slate' }
@@ -213,33 +214,43 @@ export default function ProductPage({ code, initialProduct, onBack }) {
         style={{ borderColor: `${color}40` }}
       >
         <div className="flex items-center gap-4 p-5" style={{ background: `${color}12` }}>
-          <GradeBadge grade={a.insufficient ? '?' : a.grade} size="lg" />
+          {a.insufficient ? (
+            <GradeBadge grade="?" size="lg" />
+          ) : (
+            <ScoreRing score={a.score} color={color} />
+          )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-black uppercase tracking-wider" style={{ color }}>
                 {t('scoreLabel')}
               </p>
-              {!a.insufficient && (
-                <span className="text-2xl font-black" style={{ color }}>
-                  {a.score}
-                  <span className="text-sm font-medium text-stone-400 dark:text-stone-500">/100</span>
-                </span>
+              {!a.insufficient && ttsSupported() && (
+                <button
+                  type="button"
+                  onClick={() => speak(verdictLine(product, a, a.grade, t), speechLocale(lang))}
+                  aria-label={t('speakBtn')}
+                  title={t('speakBtn')}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-stone-200 bg-white text-sm text-stone-500 transition hover:border-stone-300 hover:text-stone-700 dark:border-stone-700 dark:bg-stone-800 dark:text-stone-300 dark:hover:text-stone-100"
+                >
+                  🔊
+                </button>
               )}
             </div>
-            <h2 className="text-2xl font-black leading-tight text-stone-900 dark:text-stone-100">
-              {t(`verdict_${a.level}_t`)}
-            </h2>
+            <div className="flex items-center gap-2">
+              {!a.insufficient && (
+                <span className="pop inline-flex">
+                  <GradeBadge grade={a.grade} size="sm" />
+                </span>
+              )}
+              <h2 className="text-2xl font-black leading-tight text-stone-900 dark:text-stone-100">
+                {t(`verdict_${a.level}_t`)}
+              </h2>
+            </div>
             <p className="mt-0.5 text-sm text-stone-600 dark:text-stone-300">{t(`verdict_${a.level}_s`)}</p>
           </div>
         </div>
         {!a.insufficient && (
           <div className="px-5 pb-4 pt-3">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800">
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${a.score}%`, background: color }}
-              />
-            </div>
             {a.flags.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {a.flags.map((f) => (

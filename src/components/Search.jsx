@@ -3,6 +3,7 @@ import { searchProducts } from '../lib/off.js'
 import { searchSeeds } from '../data/fallback.js'
 import { useLang } from '../lib/i18n.js'
 import ProductCard from './ProductCard.jsx'
+import VoiceButton from './VoiceSearch.jsx'
 import { Pill, ScanIcon, SearchIcon, Spinner } from './ui.jsx'
 
 const QUICK = ['Parle-G', 'Maggi', "Lay's", 'Thums Up', 'Kurkure']
@@ -67,6 +68,8 @@ export default function Search({ onOpen, onScan }) {
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(false)
   const [offline, setOffline] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [voiceText, setVoiceText] = useState('')
   const inputRef = useRef(null)
 
   useEffect(() => {
@@ -131,13 +134,15 @@ export default function Search({ onOpen, onScan }) {
             <input
               ref={inputRef}
               type="text"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('searchPlaceholder')}
-              aria-label={t('searchPlaceholder')}
-              className="h-14 w-full rounded-2xl border border-stone-300 bg-white pl-12 pr-10 text-base text-stone-900 shadow-lg shadow-stone-200/60 outline-none transition focus:border-green-500 focus:ring-4 focus:ring-green-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder-stone-500 dark:shadow-none dark:focus:ring-green-900 sm:rounded-full"
+              value={listening ? voiceText : q}
+              onChange={(e) => {
+                if (!listening) setQ(e.target.value)
+              }}
+              placeholder={listening ? t('vsListening') : t('searchPlaceholder')}
+              aria-label={listening ? t('vsListening') : t('searchPlaceholder')}
+              className="h-14 w-full rounded-2xl border border-stone-300 bg-white pl-12 pr-14 text-base text-stone-900 shadow-lg shadow-stone-200/60 outline-none transition focus:border-green-500 focus:ring-4 focus:ring-green-100 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-100 dark:placeholder-stone-500 dark:shadow-none dark:focus:ring-green-900 sm:rounded-full"
             />
-            {q && (
+            {q && !listening && (
               <button
                 type="button"
                 onClick={() => {
@@ -145,11 +150,22 @@ export default function Search({ onOpen, onScan }) {
                   inputRef.current?.focus()
                 }}
                 aria-label="Clear"
-                className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
+                className="absolute right-12 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-stone-600 dark:text-stone-500 dark:hover:bg-stone-800 dark:hover:text-stone-300"
               >
                 ✕
               </button>
             )}
+            <VoiceButton
+              listening={listening}
+              setListening={setListening}
+              onInterim={setVoiceText}
+              onFinal={(text) => {
+                setListening(false)
+                setVoiceText('')
+                setQ(text)
+                inputRef.current?.focus()
+              }}
+            />
           </div>
           <button
             type="button"

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { LangContext, t as translate } from './lib/i18n.js'
+import { LangContext, t as translate, LANGS } from './lib/i18n.js'
 import Search from './components/Search.jsx'
 import ProductPage from './components/ProductPage.jsx'
 import BarcodeModal from './components/BarcodeModal.jsx'
@@ -30,6 +30,7 @@ export default function App() {
   const [dark, setDark] = useState(initDark)
   const [productCode, setProductCode] = useState(parseHash)
   const [scanOpen, setScanOpen] = useState(false)
+  const [langOpen, setLangOpen] = useState(false)
   const pickedRef = useRef({})
 
   useEffect(() => {
@@ -48,6 +49,28 @@ export default function App() {
       /* ignore */
     }
   }, [dark])
+
+  useEffect(() => {
+    if (!langOpen) return
+    const close = (e) => {
+      if (
+        e.target.closest?.('[aria-label="Language"]') ||
+        e.target.closest?.('[role="menu"]')
+      ) {
+        return
+      }
+      setLangOpen(false)
+    }
+    const esc = (e) => {
+      if (e.key === 'Escape') setLangOpen(false)
+    }
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [langOpen])
 
   useEffect(() => {
     const sync = () => setProductCode(parseHash())
@@ -119,14 +142,46 @@ export default function App() {
               >
                 {dark ? '☀️' : '🌙'}
               </button>
-              <button
-                type="button"
-                onClick={() => setLang((l) => (l === 'en' ? 'hi' : 'en'))}
-                className="rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-bold text-stone-700 transition hover:border-green-500 hover:text-green-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-green-600 dark:hover:text-green-400"
-                aria-label="Toggle language"
-              >
-                {lang === 'en' ? 'हिंदी' : 'English'}
-              </button>
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setLangOpen((o) => !o)}
+                  aria-label="Language"
+                  aria-haspopup="menu"
+                  aria-expanded={langOpen}
+                  className="flex items-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-bold text-stone-700 transition hover:border-green-500 hover:text-green-700 dark:border-stone-700 dark:bg-stone-900 dark:text-stone-200 dark:hover:border-green-600 dark:hover:text-green-400"
+                >
+                  🌐 {LANGS.find((l) => l.code === lang)?.native || 'English'}
+                  <span className="text-[9px] opacity-60" aria-hidden="true">▼</span>
+                </button>
+                {langOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full z-50 mt-2 max-h-80 w-44 overflow-y-auto rounded-xl border border-stone-200 bg-white py-1 shadow-xl dark:border-stone-700 dark:bg-stone-900"
+                  >
+                    {LANGS.map((l) => (
+                      <button
+                        key={l.code}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={lang === l.code}
+                        onClick={() => {
+                          setLang(l.code)
+                          setLangOpen(false)
+                        }}
+                        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-sm font-semibold text-stone-700 transition hover:bg-stone-50 dark:text-stone-200 dark:hover:bg-stone-800"
+                      >
+                        <span>{l.native}</span>
+                        {lang === l.code && (
+                          <span className="text-green-600 dark:text-green-400" aria-hidden="true">
+                            ✓
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </header>

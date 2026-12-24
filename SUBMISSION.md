@@ -10,7 +10,7 @@ Fill the two `[ ]` links after deployment. Everything else is ready to paste int
 
 **Problem it solves:** Packaged food labels are written for regulators, not people — ingredient lists are a wall of INS codes and marketing claims, and global label-checker apps barely cover Indian products (search Kurkure or Parle-G and they fail). Shoppers, parents and students can't make fast, informed choices at the aisle.
 
-**Solution:** FoodLens is a bilingual (English/हिंदी) web app: search or barcode-scan any Indian packaged food and get an honest A–F health verdict with a transparent 0–100 score, 84 additives decoded in plain language (including "not vegetarian" flags), and healthier swap suggestions for the same craving. Works offline via a curated fallback dataset, no login, dark mode, shareable product links.
+**Solution:** FoodLens is a 12-language web app (English, हिंदी, বাংলा, मराठी, తెలుగు, தமிழ், ಕನ್ನಡ, മലയാളം, ગુજરાતી, ਪੰਜਾਬੀ, ଓଡ଼ିଆ, অসমীয়া): tap the mic and SAY the product name (or search / barcode-scan) and get an honest A–F health verdict with an animated score ring, transparent penalty breakdown, 84 additives decoded in plain language, side-by-side Compare, and healthier swap suggestions — verdicts read aloud. Works offline via a curated fallback dataset, no login, dark mode, shareable product links.
 
 **Live link:** https://foodlens-tawny.vercel.app/
 
@@ -23,28 +23,29 @@ Fill the two `[ ]` links after deployment. Everything else is ready to paste int
 ```
 FoodLens answers one question in under 5 seconds: should this go in my cart?
 
-THE 30-SECOND DEMO (for judges)
-1. Search "Parle-G" → open it → FoodLens score (0–100 → grade A–F), colour-coded nutrition, every additive decoded (84 INS entries, English + Hindi) and 3 healthier swaps
-2. Tap "Why this score?" → the exact penalty-by-penalty arithmetic behind the grade
-3. In "Compare", search "Maggi" → Parle-G vs Maggi side by side, winner highlighted per nutrient
-4. Click हिंदी (top-right) → the whole app switches to Hindi; 🌙 toggles dark mode
-5. Honest failure: try an unknown barcode → we say "not found" / "not enough data" — never a fabricated score
-6. Shareable deep link: https://foodlens-tawny.vercel.app/#/product/8901719134845
+THE 45-SECOND DEMO (for judges)
+1. Tap the 🎤 mic and just SAY "Parle-G" → live transcript → results appear (voice search)
+2. Open it → animated score ring (0–100 → grade A–F), colour-coded nutrition, 84 additives decoded, 3 healthier swaps — tap 🔊 to hear the verdict read aloud
+3. Tap "Why this score?" → the exact penalty-by-penalty arithmetic behind the grade
+4. In "Compare", search "Maggi" → Parle-G vs Maggi side by side, winner highlighted per nutrient
+5. Open the 🌐 language menu → pick हिंदी (or বাংলা / தமிழ் — 12 languages) → whole app switches; 🌙 toggles dark mode
+6. Honest failure: try an unknown barcode → we say "not found" / "not enough data" — never a fabricated score
+7. Shareable deep link: https://foodlens-tawny.vercel.app/#/product/8901719134845
 
-Verified by a 17-check Playwright e2e suite (search, Indian-first ranking, verdict, breakdown, compare, i18n, dark mode, deep links). Data: live from Open Food Facts (ODbL) with a curated offline fallback — no login, no API keys.
+Verified by a 21-check Playwright e2e suite (search, Indian-first ranking, voice mic, score ring, breakdown, compare, 12-language menu, i18n, dark mode, deep links). Data: live from Open Food Facts (ODbL) with a curated offline fallback — no login, no API keys.
 ```
 
 ## Dashboard field: "Tech stack" (paste-ready)
 
 ```
-React, Vite, Tailwind CSS, JavaScript, Playwright (e2e tests), Open Food Facts API, BarcodeDetector API
+React, Vite, Tailwind CSS, JavaScript, Web Speech API, Playwright (e2e tests), Open Food Facts API, BarcodeDetector API
 ```
 
 ---
 
 ## Suggested README opening line (already in README)
 
-"Know what's really in your food — search or scan any Indian packaged food for an honest verdict, decoded additives and healthier swaps, in English or Hindi."
+"Know what's really in your food — say, search or scan any Indian packaged food for an honest verdict, decoded additives and healthier swaps, in 12 Indian languages."
 
 ## Judging-day checklist
 
@@ -53,7 +54,11 @@ React, Vite, Tailwind CSS, JavaScript, Playwright (e2e tests), Open Food Facts A
 - [ ] README states: problem ✅ · solution ✅ · how to run ✅
 - [ ] Search works: "Parle-G" → product → verdict + additives + swaps
 - [ ] Barcode manual entry works (enter `8901719134845`)
-- [ ] हिंदी toggle renders full Hindi UI
+- [ ] Language menu (🌐) opens with 12 languages
+- [ ] Picking हिंदी renders full Hindi UI
+- [ ] Voice mic appears; saying/searching "Parle-G" returns results
+- [ ] Score ring animates; 🔊 reads the verdict aloud
+- [ ] Compare: Parle-G vs Maggi renders with per-row winners
 - [ ] Dark mode toggle works
 - [ ] Deep link works: `<live-url>/#/product/8901719134845`
 - [ ] Live link stays up until results day (23 Jan)
